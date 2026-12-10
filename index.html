@@ -1,0 +1,3113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bina Bersama FC | Official Website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-dark: #0b1523;
+      --navy: #101c2b;
+      --navy-light: #1e334d;
+      --gold: #d8b66a;
+      --gold-dark: #b69142;
+      --gold-soft: #fbf4e4;
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --radius: 12px;
+      --shadow: 0 6px 24px rgba(16, 28, 43, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, .font-display {
+      font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.4px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9999;
+      background: var(--navy-dark);
+      color: #fff;
+      border-left: 4px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 340px;
+      animation: slideUp 0.25s ease;
+    }
+
+    .toast-box.error {
+      border-left-color: #ef4444;
+      background: #450a0a;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      background: var(--navy-dark);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      gap: 16px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: var(--navy-light);
+    }
+
+    .brand {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 18px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 2px;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    nav a:hover {
+      color: #fff;
+    }
+
+    nav a.active {
+      color: var(--gold);
+    }
+
+    nav a.active:not(.nav-admin)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    nav a.nav-admin {
+      background: rgba(216, 182, 106, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(216, 182, 106, 0.45);
+      padding: 6px 13px;
+      border-radius: 7px;
+    }
+
+    nav a.nav-admin:hover,
+    nav a.nav-admin.active {
+      background: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    .page-view {
+      display: none;
+      min-height: calc(100vh - 210px);
+      animation: pageFade 0.22s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-banner {
+      background: linear-gradient(125deg, var(--navy-dark), var(--navy-light));
+      color: #fff;
+      padding: 36px 0;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .page-banner-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-banner small {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .page-banner h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 36px);
+      text-transform: uppercase;
+    }
+
+    .page-banner p {
+      margin: 6px 0 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .btn {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn:hover {
+      background: #e2c47d;
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 12px;
+    }
+
+    .hero {
+      background: radial-gradient(circle at top right, #233c5b, var(--navy-dark) 70%);
+      color: #fff;
+      padding: 64px 0;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero small {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 6vw, 64px);
+      margin: 0 0 16px;
+      line-height: 1.04;
+      text-transform: uppercase;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      max-width: 520px;
+      font-size: 15px;
+      line-height: 1.65;
+      margin: 0 0 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .next-match-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(216, 182, 106, 0.35);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .next-match-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .next-match-teams {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .next-match-meta {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .countdown-box {
+      background: rgba(11, 21, 35, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .countdown-box strong {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .countdown-box span {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+
+    section {
+      padding: 46px 0;
+    }
+
+    .section-alt {
+      background: #eaeff5;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 28px;
+      color: var(--navy-dark);
+      text-transform: uppercase;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(16, 28, 43, 0.09);
+    }
+
+    .card h3 {
+      margin: 10px 0 6px;
+      font-size: 17px;
+      color: var(--navy-dark);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin: 4px 0;
+    }
+
+    .stat-card {
+      text-align: center;
+      border-top: 3px solid var(--gold);
+    }
+
+    .stat-card .number {
+      font-family: 'Oswald', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.1;
+    }
+
+    .quick-nav-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--gold);
+    }
+
+    .quick-nav-link {
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 14px;
+      display: inline-block;
+    }
+
+    .tag {
+      background: var(--gold-soft);
+      color: #855e14;
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-btn.active,
+    .pill-btn:hover {
+      background: var(--navy-dark);
+      color: var(--gold);
+      border-color: var(--navy-dark);
+    }
+
+    .player-card {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .player-photo-wrap {
+      position: relative;
+      height: 210px;
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-number-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .player-body {
+      padding: 16px 18px 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 13px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--navy-dark);
+      color: #fff;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+      padding: 36px 20px;
+      font-size: 14px;
+    }
+
+    .admin-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-tab-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-tab-btn.active {
+      background: var(--navy-dark);
+      color: var(--gold);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13.5px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(16, 28, 43, 0.08);
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      border: 0;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 21, 35, 0.85);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-card img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #0b1523;
+      display: block;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    footer {
+      background: var(--navy-dark);
+      color: #cbd5e1;
+      padding: 36px 0;
+      margin-top: 40px;
+      border-top: 3px solid var(--gold);
+      text-align: center;
+    }
+
+    footer .brand {
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    footer p {
+      margin: 4px 0;
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      nav.open {
+        display: flex;
+      }
+
+      .nav {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header & Navigasi -->
+  <header>
+    <div class="container nav">
+      <a href="#home" data-page="home" class="brand-wrap">
+        <img id="navLogo" class="brand-logo hidden" alt="Logo Klub">
+        <div class="brand" id="navBrand">BINA <span>BERSAMA</span> FC</div>
+      </a>
+      <button type="button" class="nav-toggle" onclick="toggleMobileNav()" aria-label="Buka Menu">☰</button>
+      <nav id="mainNav">
+        <a href="#home" data-page="home" class="active">Home</a>
+        <a href="#tim" data-page="tim">Skuad</a>
+        <a href="#jadwal" data-page="jadwal">Jadwal</a>
+        <a href="#hasil" data-page="hasil">Hasil</a>
+        <a href="#latihan" data-page="latihan">Latihan</a>
+        <a href="#absensi" data-page="absensi">Absensi</a>
+        <a href="#kas" data-page="kas">Kas</a>
+        <a href="#jersey" data-page="jersey">Jersey</a>
+        <a href="#galeri" data-page="galeri">Galeri</a>
+        <a href="#admin" data-page="admin" class="nav-admin">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HALAMAN 1: HOME -->
+    <div id="page-home" class="page-view active">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div>
+            <small>OFFICIAL FOOTBALL CLUB</small>
+            <h1 id="heroTitle">BINA BERSAMA FC</h1>
+            <p id="clubDescription">
+              Lebih dari sekadar sepak bola. Satu keluarga, satu perjuangan.
+            </p>
+            <div class="hero-actions">
+              <a href="#jadwal" class="btn">Jadwal Pertandingan</a>
+              <a href="#tim" class="btn btn-outline">Lihat Skuad Utama</a>
+            </div>
+          </div>
+
+          <div class="next-match-card">
+            <div class="next-match-label">
+              <span>Pertandingan Berikutnya</span>
+              <span id="nextMatchComp">MATCHDAY</span>
+            </div>
+            <div class="next-match-teams" id="nextMatchTeams">Memuat jadwal...</div>
+            <div class="next-match-meta" id="nextMatchMeta">Menghubungkan ke database klub</div>
+            <div class="countdown">
+              <div class="countdown-box"><strong id="cdDays">00</strong><span>Hari</span></div>
+              <div class="countdown-box"><strong id="cdHours">00</strong><span>Jam</span></div>
+              <div class="countdown-box"><strong id="cdMins">00</strong><span>Menit</span></div>
+              <div class="countdown-box"><strong id="cdSecs">00</strong><span>Detik</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <div class="container">
+          <div class="grid">
+            <div class="card stat-card">
+              <div class="number" id="countPlayers">0</div>
+              <p>Anggota Skuad</p>
+            </div>
+            <div class="card stat-card">
+              <div class="number" id="countMatches">0</div>
+              <p>Total Pertandingan</p>
+            </div>
+            <div class="card stat-card">
+              <div class="number" id="countWins">0</div>
+              <p>Kemenangan</p>
+            </div>
+            <div class="card stat-card">
+              <div class="number" id="countGoals">0</div>
+              <p>Gol Dicetak</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-alt">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Portal Informasi Klub</h2>
+              <p>Pilih menu di bawah untuk membuka halaman detail klub.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="card quick-nav-card" onclick="navigateTo('tim')">
+              <div>
+                <span class="tag">Tim Utama</span>
+                <h3>Daftar Skuad &amp; Pemain</h3>
+                <p>Profil lengkap pemain, nomor punggung, posisi bermain, dan status kebugaran.</p>
+              </div>
+              <span class="quick-nav-link">Buka Halaman Skuad →</span>
+            </div>
+            <div class="card quick-nav-card" onclick="navigateTo('jadwal')">
+              <div>
+                <span class="tag">Kompetisi</span>
+                <h3>Jadwal &amp; Hasil Laga</h3>
+                <p>Pantau jadwal kick-off mendatang serta riwayat skor pertandingan klub.</p>
+              </div>
+              <span class="quick-nav-link">Buka Halaman Jadwal →</span>
+            </div>
+            <div class="card quick-nav-card" onclick="navigateTo('latihan')">
+              <div>
+                <span class="tag">Internal Tim</span>
+                <h3>Jadwal Latihan &amp; Absensi</h3>
+                <p>Agenda latihan rutin mingguan dan rekap kehadiran seluruh pemain.</p>
+              </div>
+              <span class="quick-nav-link">Buka Halaman Latihan →</span>
+            </div>
+            <div class="card quick-nav-card" onclick="navigateTo('kas')">
+              <div>
+                <span class="tag">Transparansi</span>
+                <h3>Laporan Keuangan Kas</h3>
+                <p>Ringkasan pemasukan, pengeluaran operasional, dan saldo kas aktif klub.</p>
+              </div>
+              <span class="quick-nav-link">Buka Halaman Kas →</span>
+            </div>
+            <div class="card quick-nav-card" onclick="navigateTo('jersey')">
+              <div>
+                <span class="tag">Apparel</span>
+                <h3>Official Jersey Klub</h3>
+                <p>Koleksi seragam kandang, tandang, dan perlengkapan latihan resmi.</p>
+              </div>
+              <span class="quick-nav-link">Buka Halaman Jersey →</span>
+            </div>
+            <div class="card quick-nav-card" onclick="navigateTo('galeri')">
+              <div>
+                <span class="tag">Dokumentasi</span>
+                <h3>Galeri Momen Klub</h3>
+                <p>Kumpulan foto pertandingan, turnamen, dan kebersamaan keluarga besar klub.</p>
+              </div>
+              <span class="quick-nav-link">Buka Halaman Galeri →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 2: SKUAD PEMAIN -->
+    <div id="page-tim" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>TEAM ROSTER</small>
+            <h1>Our Squad</h1>
+            <p>Kenali para pemain kebanggaan Bina Bersama FC.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Daftar Pemain</h2>
+              <p>Filter pemain berdasarkan posisi bermain.</p>
+            </div>
+            <div class="filter-pills" id="positionFilters">
+              <button type="button" class="pill-btn active" onclick="filterSquad('Semua', this)">Semua</button>
+              <button type="button" class="pill-btn" onclick="filterSquad('Kiper', this)">Kiper</button>
+              <button type="button" class="pill-btn" onclick="filterSquad('Bek', this)">Bek</button>
+              <button type="button" class="pill-btn" onclick="filterSquad('Gelandang', this)">Gelandang</button>
+              <button type="button" class="pill-btn" onclick="filterSquad('Penyerang', this)">Penyerang</button>
+            </div>
+          </div>
+          <div class="grid" id="players"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 3: JADWAL PERTANDINGAN -->
+    <div id="page-jadwal" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>FIXTURES</small>
+            <h1>Match Schedule</h1>
+            <p>Jadwal pertandingan resmi dan uji coba mendatang.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Agenda Pertandingan</h2>
+              <p>Dukung dan hadiri laga berikutnya.</p>
+            </div>
+            <a href="#hasil" class="btn btn-dark btn-sm">Lihat Hasil Laga →</a>
+          </div>
+          <div class="grid" id="matches"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 4: HASIL PERTANDINGAN -->
+    <div id="page-hasil" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>MATCH RESULTS</small>
+            <h1>Latest Results</h1>
+            <p>Rekap skor dan catatan hasil pertandingan terakhir.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Riwayat Pertandingan</h2>
+              <p>Catatan performa tim di setiap kompetisi.</p>
+            </div>
+            <a href="#jadwal" class="btn btn-dark btn-sm">Lihat Jadwal Berikutnya →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Lawan</th>
+                  <th>Skor</th>
+                  <th>Hasil</th>
+                  <th>Kompetisi</th>
+                </tr>
+              </thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 5: JADWAL LATIHAN -->
+    <div id="page-latihan" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>TRAINING PROGRAM</small>
+            <h1>Training Schedule</h1>
+            <p>Agenda latihan rutin dan sesi persiapan tim.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Jadwal Latihan Bersama</h2>
+              <p>Pastikan hadir 15 menit sebelum sesi dimulai.</p>
+            </div>
+            <a href="#absensi" class="btn btn-dark btn-sm">Cek Rekap Absensi →</a>
+          </div>
+          <div class="grid" id="training"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 6: REKAP ABSENSI -->
+    <div id="page-absensi" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>SQUAD DISCIPLINE</small>
+            <h1>Attendance</h1>
+            <p>Rekapitulasi kehadiran latihan dan kegiatan pemain.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Catatan Kehadiran Pemain</h2>
+              <p>Data kehadiran terbaru yang dicatat oleh pengurus tim.</p>
+            </div>
+            <a href="#latihan" class="btn btn-dark btn-sm">Lihat Jadwal Latihan →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Pemain</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="attendance"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 7: KEUANGAN KLUB -->
+    <div id="page-kas" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>TRANSPARENCY REPORT</small>
+            <h1>Club Finance</h1>
+            <p>Ringkasan transparansi pemasukan, pengeluaran, dan saldo kas klub.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Ringkasan Kas Klub</h2>
+              <p>Diperbarui secara otomatis dari pembukuan bendahara klub.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="card">
+              <span class="tag badge-ok">Pemasukan</span>
+              <h2 id="income" style="margin:12px 0 0">Rp0</h2>
+              <p>Total dana masuk tercatat</p>
+            </div>
+            <div class="card">
+              <span class="tag badge-danger">Pengeluaran</span>
+              <h2 id="expense" style="margin:12px 0 0">Rp0</h2>
+              <p>Total operasional klub</p>
+            </div>
+            <div class="card" style="border-top:3px solid var(--gold)">
+              <span class="tag">Saldo Aktif</span>
+              <h2 id="balance" style="margin:12px 0 0">Rp0</h2>
+              <p>Saldo kas klub saat ini</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 8: OFFICIAL JERSEY -->
+    <div id="page-jersey" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>CLUB APPAREL</small>
+            <h1>Official Jersey</h1>
+            <p>Identitas dan seragam resmi kebanggaan tim.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Koleksi Jersey</h2>
+              <p>Seragam kandang, tandang, dan kiper musim berjalan.</p>
+            </div>
+          </div>
+          <div class="grid" id="jerseys"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 9: GALERI KLUB -->
+    <div id="page-galeri" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>MEDIA &amp; MOMENTS</small>
+            <h1>Match Gallery</h1>
+            <p>Dokumentasi momen pertandingan dan kebersamaan klub.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+      <section>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Album Dokumentasi</h2>
+              <p>Klik pada foto untuk memperbesar tampilan gambar.</p>
+            </div>
+          </div>
+          <div class="grid" id="gallery"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HALAMAN 10: ADMIN DASHBOARD -->
+    <div id="page-admin" class="page-view">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <small>MANAGEMENT PORTAL</small>
+            <h1>Admin Dashboard</h1>
+            <p>Kelola data skuad, jadwal, keuangan, identitas klub, dan poster matchday.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
+        </div>
+      </div>
+
+      <section>
+        <div class="container">
+          <!-- Box Login -->
+          <div id="loginBox" class="card" style="max-width:440px;margin:0 auto">
+            <span class="tag">Akses Terbatas</span>
+            <h3>Login Pengurus Klub</h3>
+            <p style="margin-bottom:16px">Masukkan password admin yang telah diatur untuk klub.</p>
+            <div id="previewModeHint" class="hidden" style="background:var(--gold-soft);color:#785310;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:14px">
+              <strong>Mode Demo (API_URL belum diisi):</strong> Tempel URL Web App Google Apps Script (<code>/exec</code>) ke variabel <code>API_URL</code> di dalam <code>index.html</code> untuk menghubungkan ke Google Sheets. Klik <em>Masuk Demo</em> untuk mencoba fitur admin.
+            </div>
+            <div id="firstSetupBox" class="hidden" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:12px;border-radius:8px;font-size:12.5px;margin-bottom:14px">
+              <strong>Pengaturan Awal:</strong> Password admin belum dibuat. Buat password admin baru (minimal 12 karakter) untuk menyiapkan database Google Sheets secara otomatis.
+              <div class="form-group" style="margin-top:10px;margin-bottom:8px">
+                <input type="password" id="initAdminPwd" class="form-control" placeholder="Buat password baru (min. 12 karakter)">
+              </div>
+              <button type="button" class="btn btn-sm" onclick="runFirstAdminSetup()">Buat Password &amp; Siapkan Database</button>
+            </div>
+            <form onsubmit="adminLogin(event)">
+              <div class="form-group">
+                <label for="password">Password Admin</label>
+                <input type="password" id="password" class="form-control" placeholder="Minimal 12 karakter" required>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn" type="submit" id="btnLoginSubmit">Login Admin</button>
+                <button class="btn btn-dark hidden" type="button" id="btnDemoLogin" onclick="demoAdminLogin()">Masuk Demo</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Panel Admin Aktif -->
+          <div id="adminPanel" class="hidden">
+            <div class="admin-toolbar">
+              <div class="admin-tabs">
+                <button type="button" class="admin-tab-btn active" onclick="switchAdminSection('data', this)">Kelola Data</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminSection('settings', this)">Identitas &amp; Password</button>
+                <button type="button" class="admin-tab-btn" onclick="switchAdminSection('poster', this)">Poster Matchday</button>
+              </div>
+              <button type="button" class="btn btn-dark btn-sm" onclick="logoutAdmin()">Logout</button>
+            </div>
+
+            <!-- Sub-Tab 1: Kelola Data CRUD -->
+            <div id="adminSec-data">
+              <div class="admin-toolbar" style="padding:12px 16px">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <label for="tableSelect" style="font-size:13px;font-weight:700">Pilih Tabel:</label>
+                  <select id="tableSelect" class="form-control" style="width:auto;min-width:180px" onchange="onTableChange()">
+                    <option value="pemain">Pemain (Skuad)</option>
+                    <option value="jadwal">Jadwal Pertandingan</option>
+                    <option value="hasil">Hasil Pertandingan</option>
+                    <option value="latihan">Jadwal Latihan</option>
+                    <option value="absensi">Absensi Pemain</option>
+                    <option value="kas">Keuangan / Kas</option>
+                    <option value="jersey">Koleksi Jersey</option>
+                    <option value="galeri">Galeri Foto</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="newRecord()">+ Tambah Data Baru</button>
+              </div>
+
+              <div class="admin-grid">
+                <div class="card">
+                  <h3 id="formTitle" style="margin-top:0">Tambah Data</h3>
+                  <form id="recordForm" onsubmit="saveForm(event)">
+                    <div id="formFields"></div>
+                    <div style="display:flex;gap:8px;margin-top:16px">
+                      <button class="btn" type="submit" id="btnSaveRecord">Simpan Data</button>
+                      <button class="btn btn-dark" type="button" onclick="newRecord()">Reset</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <h3 id="tableListTitle" style="margin-top:0">Daftar Data</h3>
+                  <div class="table-wrap">
+                    <table>
+                      <thead id="adminHead"></thead>
+                      <tbody id="adminRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Tab 2: Pengaturan Identitas & Password -->
+            <div id="adminSec-settings" class="hidden">
+              <div class="admin-grid">
+                <div class="card">
+                  <h3 style="margin-top:0">Pengaturan Identitas Klub</h3>
+                  <form onsubmit="saveClubSettingsForm(event)">
+                    <div class="form-group">
+                      <label>Nama Klub</label>
+                      <input type="text" id="setClubName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label>Slogan / Deskripsi Singkat</label>
+                      <textarea id="setClubDesc" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label>URL Logo Klub</label>
+                      <input type="text" id="setClubLogo" class="form-control" placeholder="https://...">
+                      <div class="upload-row">
+                        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'setClubLogo')" style="font-size:12px">
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>Instagram Klub</label>
+                      <input type="text" id="setClubIg" class="form-control" placeholder="@binabersamafc">
+                    </div>
+                    <div class="form-group">
+                      <label>Kontak / WhatsApp Resmi</label>
+                      <input type="text" id="setClubContact" class="form-control" placeholder="0812-xxxx-xxxx">
+                    </div>
+                    <button type="submit" class="btn">Simpan Pengaturan</button>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <h3 style="margin-top:0">Ganti Password Admin</h3>
+                  <form onsubmit="changePasswordForm(event)">
+                    <div class="form-group">
+                      <label>Password Lama</label>
+                      <input type="password" id="oldPwd" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label>Password Baru (Minimal 12 karakter)</label>
+                      <input type="password" id="newPwd" class="form-control" minlength="12" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark">Perbarui Password</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Tab 3: Poster Matchday Generator -->
+            <div id="adminSec-poster" class="hidden">
+              <div class="card">
+                <h3 style="margin-top:0">Generator Poster Matchday</h3>
+                <div class="admin-grid">
+                  <div>
+                    <div class="form-group">
+                      <label>Isi Otomatis dari Jadwal Tersimpan</label>
+                      <select id="posterMatchPreset" class="form-control" onchange="applyMatchPreset()">
+                        <option value="">-- Pilih Jadwal Pertandingan --</option>
+                      </select>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <div class="form-group">
+                        <label>Gaya Poster</label>
+                        <select id="posterStyle" class="form-control" onchange="generatePoster()">
+                          <option value="photo">Foto Background + Logo</option>
+                          <option value="classic">Klasik Navy &amp; Emas</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label>Ukuran / Rasio</label>
+                        <select id="posterRatio" class="form-control" onchange="generatePoster()">
+                          <option value="1080x1080">1:1 Square (1080 × 1080)</option>
+                          <option value="1080x1350">4:5 Portrait (1080 × 1350)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="form-group" style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--border)">
+                      <label>Upload Foto Background (Pemain / Lapangan)</label>
+                      <div class="upload-row">
+                        <input type="file" id="posterBgFile" accept="image/*" onchange="loadPosterAsset(this, 'bg')" style="font-size:12px;flex:1">
+                        <button type="button" class="btn-xs" style="background:#fee2e2;color:#991b1b" onclick="clearPosterAsset('bg', 'posterBgFile')">Hapus</button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+                        <div>
+                          <label style="font-size:11px;color:var(--muted)">Gelapkan Foto: <span id="posterOverlayVal">10%</span></label>
+                          <input type="range" id="posterOverlay" min="0" max="70" value="10" style="width:100%" oninput="generatePoster()">
+                        </div>
+                        <div>
+                          <label style="font-size:11px;color:var(--muted)">Geser Posisi Atas/Bawah</label>
+                          <input type="range" id="posterOffsetY" min="-35" max="35" value="0" style="width:100%" oninput="generatePoster()">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <div class="form-group">
+                        <label>Nama Klub Kita</label>
+                        <input id="posterClub" class="form-control" value="BINA BERSAMA FC" oninput="generatePoster()">
+                      </div>
+                      <div class="form-group">
+                        <label>Nama Klub Lawan</label>
+                        <input id="posterOpponent" class="form-control" placeholder="Contoh: PALAPA FC" oninput="generatePoster()">
+                      </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <div class="form-group" style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border)">
+                        <label>Upload Logo Klub Kita</label>
+                        <input type="file" id="posterOurLogoFile" accept="image/*" onchange="loadPosterAsset(this, 'ourLogo')" style="font-size:11.5px;width:100%">
+                        <button type="button" class="btn-xs" style="background:#e2e8f0;color:#0f172a;margin-top:6px" onclick="clearPosterAsset('ourLogo', 'posterOurLogoFile')">Reset Logo</button>
+                      </div>
+                      <div class="form-group" style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border)">
+                        <label>Upload Logo Klub Lawan</label>
+                        <input type="file" id="posterOppLogoFile" accept="image/*" onchange="loadPosterAsset(this, 'oppLogo')" style="font-size:11.5px;width:100%">
+                        <button type="button" class="btn-xs" style="background:#e2e8f0;color:#0f172a;margin-top:6px" onclick="clearPosterAsset('oppLogo', 'posterOppLogoFile')">Reset Logo</button>
+                      </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <div class="form-group">
+                        <label>Posisi Logo di Poster</label>
+                        <select id="posterLogoSide" class="form-control" onchange="generatePoster()">
+                          <option value="opp-left">Lawan Kiri vs Kita Kanan</option>
+                          <option value="our-left">Kita Kiri vs Lawan Kanan</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label>Judul / Kompetisi</label>
+                        <input id="posterComp" class="form-control" value="FRIENDLY MATCH" oninput="generatePoster()">
+                      </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <div class="form-group">
+                        <label>Tanggal Pertandingan</label>
+                        <input id="posterDate" type="date" class="form-control" onchange="generatePoster()">
+                      </div>
+                      <div class="form-group">
+                        <label>Waktu Kick-Off</label>
+                        <input id="posterTime" type="time" class="form-control" onchange="generatePoster()">
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label>Lokasi Stadion / Lapangan</label>
+                      <input id="posterLocation" class="form-control" placeholder="Contoh: Lapangan Kopaja - Bojong" oninput="generatePoster()">
+                    </div>
+
+                    <div class="form-group">
+                      <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+                        <input type="checkbox" id="posterAccents" checked onchange="generatePoster()">
+                        Tampilkan Aksen Grafis (&gt;&gt;&gt; &amp; XXX)
+                      </label>
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                      <button class="btn" type="button" onclick="generatePoster()">Render Poster</button>
+                      <button class="btn btn-dark" type="button" onclick="downloadPoster()">Unduh PNG</button>
+                    </div>
+                  </div>
+                  <div style="text-align:center;position:sticky;top:85px">
+                    <canvas id="posterCanvas" width="1080" height="1080" style="width:100%;max-width:420px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,0.22);background:#101c2b"></canvas>
+                    <p style="font-size:12px;color:var(--muted);margin-top:8px">Pratinjau langsung (resolusi penuh saat diunduh)</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Lightbox Galeri -->
+  <div id="galleryModal" class="modal-backdrop hidden" onclick="closeGalleryModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Dokumentasi Klub">
+      <div class="modal-footer">
+        <div>
+          <strong id="modalTitle" style="display:block;font-size:15px"></strong>
+          <span id="modalCaption" style="font-size:13px;color:var(--muted)"></span>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeGalleryModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="brand" id="footerBrand">BINA <span>BERSAMA</span> FC</div>
+      <p id="footerContact">One Club. One Family.</p>
+      <small style="color:#64748b">© 2026 Bina Bersama FC. Official Club Portal.</small>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      /* Tempel URL Web App Google Apps Script (.../exec) Anda di sini untuk deployment GitHub / Vercel */
+      const API_URL = '';
+
+      const HAS_REMOTE_API = Boolean(API_URL && API_URL.trim().indexOf('http') === 0);
+      const IS_GAS_ENV = typeof google !== 'undefined' && google.script && google.script.run;
+      const IS_LIVE_BACKEND = HAS_REMOTE_API || IS_GAS_ENV;
+
+      const TABLES = {
+        pemain: ['Nama', 'Posisi', 'Nomor', 'Tanggal Lahir', 'Foto', 'Status'],
+        jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Kompetisi', 'Lokasi', 'Status'],
+        hasil: ['Tanggal', 'Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi'],
+        latihan: ['Tanggal', 'Waktu', 'Lokasi', 'Keterangan'],
+        absensi: ['Tanggal', 'Nama Pemain', 'Status', 'Keterangan'],
+        kas: ['Tanggal', 'Jenis', 'Keterangan', 'Nominal', 'Petugas'],
+        jersey: ['Nama', 'Jenis', 'Warna', 'Foto', 'Keterangan'],
+        galeri: ['Tanggal', 'Judul', 'Foto', 'Keterangan']
+      };
+
+      const DEMO_DATA = {
+        pemain: [
+          { ID: 'p1', Nama: 'Rizky Pratama', Posisi: 'Kiper', Nomor: '1', 'Tanggal Lahir': '1999-05-14', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=GK+%231', Status: 'Aktif' },
+          { ID: 'p2', Nama: 'Bagas Saputra', Posisi: 'Bek', Nomor: '4', 'Tanggal Lahir': '1998-08-21', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=DF+%234', Status: 'Aktif' },
+          { ID: 'p3', Nama: 'Dimas Ramadhan', Posisi: 'Gelandang', Nomor: '8', 'Tanggal Lahir': '2000-02-10', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=MF+%238', Status: 'Aktif' },
+          { ID: 'p4', Nama: 'Fajar Nugroho', Posisi: 'Penyerang', Nomor: '10', 'Tanggal Lahir': '1999-11-03', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=FW+%2310', Status: 'Aktif' }
+        ],
+        jadwal: [
+          { ID: 'j1', Tanggal: '2026-12-20', Waktu: '15:30', Lawan: 'Garuda Muda FC', Kompetisi: 'Liga Komunitas', Lokasi: 'Stadion Mini Utama', Status: 'Terjadwal' },
+          { ID: 'j2', Tanggal: '2026-12-27', Waktu: '19:30', Lawan: 'Persija Barat United', Kompetisi: 'Friendly Match', Lokasi: 'Lapangan Sintetis ABC', Status: 'Terjadwal' }
+        ],
+        hasil: [
+          { ID: 'h1', Tanggal: '2026-12-06', Lawan: 'Nusantara FC', 'Skor Klub': '3', 'Skor Lawan': '1', Kompetisi: 'Liga Komunitas' },
+          { ID: 'h2', Tanggal: '2026-11-29', Lawan: 'Rajawali SC', 'Skor Klub': '2', 'Skor Lawan': '2', Kompetisi: 'Friendly Match' }
+        ],
+        latihan: [
+          { ID: 'l1', Tanggal: '2026-12-11', Waktu: '19:00', Lokasi: 'Lapangan B Senayan', Keterangan: 'Latihan taktikal & transisi bertahan' }
+        ],
+        absensi: [
+          { ID: 'a1', Tanggal: '2026-12-04', 'Nama Pemain': 'Rizky Pratama', Status: 'Hadir', Keterangan: 'Tepat waktu' },
+          { ID: 'a2', Tanggal: '2026-12-04', 'Nama Pemain': 'Bagas Saputra', Status: 'Hadir', Keterangan: 'Tepat waktu' }
+        ],
+        kas: [
+          { ID: 'k1', Tanggal: '2026-12-01', Jenis: 'Pemasukan', Keterangan: 'Iuran bulanan anggota', Nominal: '2500000', Petugas: 'Bendahara' },
+          { ID: 'k2', Tanggal: '2026-12-05', Jenis: 'Pengeluaran', Keterangan: 'Sewa lapangan pertandingan', Nominal: '850000', Petugas: 'Bendahara' }
+        ],
+        kasSummary: { income: 2500000, expense: 850000, balance: 1650000 },
+        jersey: [
+          { ID: 'jr1', Nama: 'Home Kit 2026', Jenis: 'Home', Warna: 'Navy & Emas', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=HOME+KIT', Keterangan: 'Seragam kandang resmi musim 2026' },
+          { ID: 'jr2', Nama: 'Away Kit 2026', Jenis: 'Away', Warna: 'Putih & Navy', Foto: 'https://placehold.co/400x300/f8fafc/101c2b?text=AWAY+KIT', Keterangan: 'Seragam tandang resmi musim 2026' }
+        ],
+        galeri: [
+          { ID: 'g1', Tanggal: '2026-12-06', Judul: 'Kemenangan Perdana Liga', Foto: 'https://placehold.co/600x400/101c2b/d8b66a?text=MATCH+VICTORY+3-1', Keterangan: 'Selebrasi tim usai menang 3-1 atas Nusantara FC' }
+        ],
+        pengaturan: [
+          {
+            'Nama Klub': 'BINA BERSAMA FC',
+            'Deskripsi': 'Lebih dari sekadar sepak bola. Satu keluarga, satu perjuangan.',
+            'Logo': '',
+            'Instagram': '@binabersamafc',
+            'Kontak': '0812-3456-7890'
+          }
+        ]
+      };
+
+      let DATA = {};
+      let TOKEN = sessionStorage.getItem('bb_admin_token') || '';
+      let editingId = '';
+      let pendingDeleteId = '';
+      let currentSquadFilter = 'Semua';
+      let countdownTimer = null;
+      const posterAssets = {
+        bg: null,
+        ourLogo: null,
+        oppLogo: null
+      };
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      /* Pembangun Elemen DOM Aman (Tanpa innerHTML mentah di dalam script) */
+      function el(tag, props, children) {
+        const node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(function (k) {
+            const val = props[k];
+            if (val === undefined || val === null) return;
+            if (k === 'className') {
+              node.className = val;
+            } else if (k === 'textContent') {
+              node.textContent = val;
+            } else if (k === 'style' && typeof val === 'object') {
+              Object.assign(node.style, val);
+            } else if (k.indexOf('on') === 0 && typeof val === 'function') {
+              node.addEventListener(k.slice(2).toLowerCase(), val);
+            } else {
+              node.setAttribute(k, String(val));
+            }
+          });
+        }
+        if (children !== undefined && children !== null) {
+          const list = Array.isArray(children) ? children : [children];
+          list.forEach(function (child) {
+            if (child === undefined || child === null || child === false) return;
+            if (typeof child === 'string' || typeof child === 'number') {
+              node.appendChild(document.createTextNode(String(child)));
+            } else {
+              node.appendChild(child);
+            }
+          });
+        }
+        return node;
+      }
+
+      function clearEl(node) {
+        if (!node) return;
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function showToast(msg, isError) {
+        const existing = document.querySelector('.toast-box');
+        if (existing) existing.remove();
+
+        const box = el('div', {
+          className: 'toast-box' + (isError ? ' error' : ''),
+          textContent: msg
+        });
+        document.body.appendChild(box);
+
+        setTimeout(function () {
+          if (box.parentNode) box.remove();
+        }, 3800);
+      }
+
+      async function callRemoteApi(fnName, args) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, 20000);
+
+        try {
+          const response = await fetch(API_URL.trim(), {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({
+              action: fnName,
+              args: args
+            }),
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error('Server API merespons dengan status HTTP ' + response.status);
+          }
+
+          const data = await response.json();
+          if (!data || data.ok !== true) {
+            throw new Error((data && data.error) || 'Permintaan ke API Google Apps Script gagal.');
+          }
+
+          return data.result;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('Koneksi ke API Google Apps Script timeout (20 detik).');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function callServer(fnName) {
+        const args = Array.prototype.slice.call(arguments, 1);
+
+        if (HAS_REMOTE_API) {
+          return callRemoteApi(fnName, args);
+        }
+
+        if (!IS_GAS_ENV) {
+          return handleMockServer(fnName, args);
+        }
+
+        return new Promise(function (resolve, reject) {
+          let settled = false;
+          const timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            reject(new Error('Koneksi ke server Apps Script timeout (15 detik).'));
+          }, 15000);
+
+          const runner = google.script.run
+            .withSuccessHandler(function (res) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve(res);
+            })
+            .withFailureHandler(function (err) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              reject(err);
+            });
+
+          runner[fnName].apply(runner, args);
+        });
+      }
+
+      function rupiah(value) {
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0
+        }).format(Number(value) || 0);
+      }
+
+      function dateText(value) {
+        if (!value) return '-';
+        const str = String(value).trim();
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(str) ? new Date(str + 'T00:00:00') : new Date(str);
+        if (isNaN(d.getTime())) return str;
+        return d.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      function makeImage(url, alt, height) {
+        if (!url) return null;
+        const img = el('img', {
+          src: url,
+          alt: alt || '',
+          style: {
+            width: '100%',
+            height: (height || 190) + 'px',
+            objectFit: 'cover',
+            borderRadius: '8px',
+            display: 'block',
+            marginBottom: '10px'
+          }
+        });
+        img.onerror = function () {
+          img.style.display = 'none';
+        };
+        return img;
+      }
+
+      function makeEmpty(message) {
+        return el('div', { className: 'empty', textContent: message });
+      }
+
+      /* Navigasi Multi-Page */
+      function navigateTo(pageName) {
+        const targetId = document.getElementById('page-' + pageName) ? pageName : 'home';
+
+        document.querySelectorAll('.page-view').forEach(function (view) {
+          view.classList.toggle('active', view.id === 'page-' + targetId);
+        });
+
+        document.querySelectorAll('#mainNav a').forEach(function (link) {
+          const linkPage = link.getAttribute('data-page') || (link.getAttribute('href') || '').replace('#', '');
+          link.classList.toggle('active', linkPage === targetId);
+        });
+
+        const navEl = $('mainNav');
+        if (navEl) navEl.classList.remove('open');
+
+        sessionStorage.setItem('bb_active_page', targetId);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function toggleMobileNav() {
+        const navEl = $('mainNav');
+        if (navEl) navEl.classList.toggle('open');
+      }
+
+      document.addEventListener('click', function (event) {
+        const link = event.target.closest('a[href^="#"]');
+        if (!link) return;
+        const hash = link.getAttribute('href').slice(1);
+        if (hash && document.getElementById('page-' + hash)) {
+          event.preventDefault();
+          navigateTo(hash);
+        }
+      });
+
+      /* Simulasi Backend untuk Mode Pratinjau */
+      function handleMockServer(fnName, args) {
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            const calcSummary = function (rows) {
+              let income = 0;
+              let expense = 0;
+              (rows || []).forEach(function (r) {
+                const nom = Number(r.Nominal) || 0;
+                if (r.Jenis === 'Pemasukan') income += nom;
+                else if (r.Jenis === 'Pengeluaran') expense += nom;
+              });
+              return { income: income, expense: expense, balance: income - expense };
+            };
+
+            if (fnName === 'getPublicData' || fnName === 'getAdminData') {
+              const copy = JSON.parse(JSON.stringify(DEMO_DATA));
+              copy.kasSummary = calcSummary(DEMO_DATA.kas);
+              resolve(copy);
+            } else if (fnName === 'login') {
+              if (!args[0] || String(args[0]).length < 12) {
+                reject(new Error('Gunakan password minimal 12 karakter.'));
+                return;
+              }
+              resolve('demo-session-' + Date.now());
+            } else if (fnName === 'verifySession') {
+              resolve(Boolean(args[0]));
+            } else if (fnName === 'logout') {
+              resolve(true);
+            } else if (fnName === 'saveRecord') {
+              const key = args[1];
+              const record = args[2];
+              if (!DEMO_DATA[key]) DEMO_DATA[key] = [];
+              const id = record.ID || 'demo-' + Date.now();
+              const saved = Object.assign({}, record, { ID: id });
+              const idx = DEMO_DATA[key].findIndex(function (r) { return r.ID === id; });
+              if (idx >= 0) DEMO_DATA[key][idx] = saved;
+              else DEMO_DATA[key].push(saved);
+              resolve({ success: true, id: id });
+            } else if (fnName === 'deleteRecord') {
+              const key = args[1];
+              const id = args[2];
+              if (DEMO_DATA[key]) {
+                DEMO_DATA[key] = DEMO_DATA[key].filter(function (r) { return r.ID !== id; });
+              }
+              resolve(true);
+            } else if (fnName === 'saveSettings') {
+              DEMO_DATA.pengaturan = [args[1]];
+              resolve(true);
+            } else if (fnName === 'changeAdminPassword') {
+              resolve(true);
+            } else if (fnName === 'uploadImage') {
+              const fileName = args[2];
+              resolve({
+                success: true,
+                url: 'https://placehold.co/600x400/101c2b/d8b66a?text=' + encodeURIComponent(fileName || 'Club+Media')
+              });
+            } else {
+              reject(new Error('Fungsi tidak dikenali: ' + fnName));
+            }
+          }, 150);
+        });
+      }
+
+      function renderBrandNode(container, name) {
+        clearEl(container);
+        const parts = String(name || 'BINA BERSAMA FC').trim().split(/\s+/);
+        if (parts.length >= 3) {
+          container.appendChild(document.createTextNode(parts[0] + ' '));
+          container.appendChild(el('span', { textContent: parts.slice(1, -1).join(' ') }));
+          container.appendChild(document.createTextNode(' ' + parts[parts.length - 1]));
+        } else {
+          container.textContent = name;
+        }
+      }
+
+      function renderAllPublic() {
+        const settings = (DATA.pengaturan && DATA.pengaturan[0]) || {};
+        const clubName = settings['Nama Klub'] || 'BINA BERSAMA FC';
+
+        document.title = clubName + ' | Official Website';
+        $('heroTitle').textContent = clubName;
+        renderBrandNode($('navBrand'), clubName);
+        renderBrandNode($('footerBrand'), clubName);
+
+        if (settings['Logo']) {
+          $('navLogo').src = settings['Logo'];
+          $('navLogo').classList.remove('hidden');
+          $('navLogo').onerror = function () { $('navLogo').classList.add('hidden'); };
+        } else {
+          $('navLogo').classList.add('hidden');
+        }
+
+        if (settings['Deskripsi']) {
+          $('clubDescription').textContent = settings['Deskripsi'];
+        }
+
+        const contactParts = [];
+        if (settings['Instagram']) contactParts.push('IG: ' + settings['Instagram']);
+        if (settings['Kontak']) contactParts.push('Kontak: ' + settings['Kontak']);
+        $('footerContact').textContent = contactParts.length ? contactParts.join('  •  ') : 'One Club. One Family.';
+
+        const players = DATA.pemain || [];
+        const matches = DATA.jadwal || [];
+        const results = DATA.hasil || [];
+
+        $('countPlayers').textContent = players.length;
+        $('countMatches').textContent = results.length;
+        $('countWins').textContent = results.filter(function (r) {
+          return Number(r['Skor Klub']) > Number(r['Skor Lawan']);
+        }).length;
+        $('countGoals').textContent = results.reduce(function (sum, r) {
+          return sum + (Number(r['Skor Klub']) || 0);
+        }, 0);
+
+        renderNextMatchCountdown(clubName);
+        renderPlayers();
+
+        /* Render Jadwal */
+        const matchesWrap = $('matches');
+        clearEl(matchesWrap);
+        if (matches.length) {
+          matches.forEach(function (m) {
+            const isDone = String(m.Status || '').toLowerCase() === 'selesai';
+            matchesWrap.appendChild(el('div', { className: 'card' }, [
+              el('div', {
+                style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }
+              }, [
+                el('span', { className: 'tag', textContent: m.Kompetisi || 'Match' }),
+                el('span', { className: 'tag ' + (isDone ? 'badge-ok' : 'badge-warn'), textContent: m.Status || 'Terjadwal' })
+              ]),
+              el('h3', { textContent: clubName + ' vs ' + (m.Lawan || '-') }),
+              el('p', {}, [
+                el('strong', { textContent: dateText(m.Tanggal) }),
+                ' • ' + (m.Waktu || 'TBD') + ' WIB'
+              ]),
+              el('p', { textContent: 'Lokasi: ' + (m.Lokasi || '-') })
+            ]));
+          });
+        } else {
+          matchesWrap.appendChild(makeEmpty('Belum ada jadwal pertandingan.'));
+        }
+
+        /* Render Hasil */
+        const resultsBody = $('results');
+        clearEl(resultsBody);
+        if (results.length) {
+          results.forEach(function (r) {
+            const gf = Number(r['Skor Klub']) || 0;
+            const ga = Number(r['Skor Lawan']) || 0;
+            const badge = gf > ga
+              ? el('span', { className: 'tag badge-ok', textContent: 'Menang' })
+              : gf === ga
+                ? el('span', { className: 'tag badge-warn', textContent: 'Seri' })
+                : el('span', { className: 'tag badge-danger', textContent: 'Kalah' });
+
+            resultsBody.appendChild(el('tr', {}, [
+              el('td', { textContent: dateText(r.Tanggal) }),
+              el('td', {}, [el('strong', { textContent: r.Lawan || '-' })]),
+              el('td', {}, [el('strong', { textContent: gf + ' - ' + ga })]),
+              el('td', {}, [badge]),
+              el('td', { textContent: r.Kompetisi || '-' })
+            ]));
+          });
+        } else {
+          resultsBody.appendChild(el('tr', {}, [
+            el('td', {
+              colspan: '5',
+              style: { textAlign: 'center', color: 'var(--muted)' },
+              textContent: 'Belum ada catatan hasil pertandingan.'
+            })
+          ]));
+        }
+
+        /* Render Latihan */
+        const trainingWrap = $('training');
+        clearEl(trainingWrap);
+        const trainingList = DATA.latihan || [];
+        if (trainingList.length) {
+          trainingList.forEach(function (t) {
+            trainingWrap.appendChild(el('div', { className: 'card' }, [
+              el('span', { className: 'tag', textContent: 'Sesi Latihan' }),
+              el('h3', { textContent: dateText(t.Tanggal) }),
+              el('p', {}, [
+                el('strong', { textContent: 'Pukul ' + (t.Waktu || '-') + ' WIB' }),
+                ' • ' + (t.Lokasi || '-')
+              ]),
+              el('p', { textContent: t.Keterangan || 'Latihan rutin tim' })
+            ]));
+          });
+        } else {
+          trainingWrap.appendChild(makeEmpty('Belum ada jadwal latihan.'));
+        }
+
+        /* Render Absensi */
+        const attBody = $('attendance');
+        clearEl(attBody);
+        const attList = DATA.absensi || [];
+        if (attList.length) {
+          attList.forEach(function (a) {
+            const st = String(a.Status || '');
+            const cls = st === 'Hadir' ? 'badge-ok' : (st === 'Alpa' ? 'badge-danger' : 'badge-warn');
+            attBody.appendChild(el('tr', {}, [
+              el('td', { textContent: dateText(a.Tanggal) }),
+              el('td', {}, [el('strong', { textContent: a['Nama Pemain'] || '-' })]),
+              el('td', {}, [el('span', { className: 'tag ' + cls, textContent: st || '-' })]),
+              el('td', { textContent: a.Keterangan || '-' })
+            ]));
+          });
+        } else {
+          attBody.appendChild(el('tr', {}, [
+            el('td', {
+              colspan: '4',
+              style: { textAlign: 'center', color: 'var(--muted)' },
+              textContent: 'Belum ada data absensi pemain.'
+            })
+          ]));
+        }
+
+        /* Render Kas */
+        const summary = DATA.kasSummary || (function () {
+          const rows = DATA.kas || [];
+          const inc = rows.filter(function (x) { return x.Jenis === 'Pemasukan'; }).reduce(function (s, x) { return s + (Number(x.Nominal) || 0); }, 0);
+          const exp = rows.filter(function (x) { return x.Jenis === 'Pengeluaran'; }).reduce(function (s, x) { return s + (Number(x.Nominal) || 0); }, 0);
+          return { income: inc, expense: exp, balance: inc - exp };
+        })();
+
+        $('income').textContent = rupiah(summary.income);
+        $('expense').textContent = rupiah(summary.expense);
+        $('balance').textContent = rupiah(summary.balance);
+
+        /* Render Jersey */
+        const jerseysWrap = $('jerseys');
+        clearEl(jerseysWrap);
+        const jerseyList = DATA.jersey || [];
+        if (jerseyList.length) {
+          jerseyList.forEach(function (j) {
+            jerseysWrap.appendChild(el('div', { className: 'card' }, [
+              makeImage(j.Foto, j.Nama, 200),
+              el('span', { className: 'tag', textContent: j.Jenis || 'Kit' }),
+              el('h3', { textContent: j.Nama || '-' }),
+              el('p', {}, [el('strong', { textContent: 'Warna: ' }), j.Warna || '-']),
+              el('p', { textContent: j.Keterangan || '' })
+            ]));
+          });
+        } else {
+          jerseysWrap.appendChild(makeEmpty('Informasi official jersey belum tersedia.'));
+        }
+
+        /* Render Galeri */
+        const galleryWrap = $('gallery');
+        clearEl(galleryWrap);
+        const galleryList = DATA.galeri || [];
+        if (galleryList.length) {
+          galleryList.forEach(function (g, idx) {
+            galleryWrap.appendChild(el('div', {
+              className: 'card',
+              style: { cursor: 'pointer' },
+              onclick: function () { openGalleryModal(idx); }
+            }, [
+              makeImage(g.Foto, g.Judul, 200),
+              el('span', { className: 'tag', textContent: dateText(g.Tanggal) }),
+              el('h3', { textContent: g.Judul || '-' }),
+              el('p', { textContent: g.Keterangan || '' })
+            ]));
+          });
+        } else {
+          galleryWrap.appendChild(makeEmpty('Galeri dokumentasi belum tersedia.'));
+        }
+      }
+
+      function filterSquad(position, btnEl) {
+        currentSquadFilter = position;
+        document.querySelectorAll('#positionFilters .pill-btn').forEach(function (b) {
+          b.classList.remove('active');
+        });
+        if (btnEl) btnEl.classList.add('active');
+        renderPlayers();
+      }
+
+      function renderPlayers() {
+        const playersWrap = $('players');
+        clearEl(playersWrap);
+
+        const allPlayers = DATA.pemain || [];
+        const filtered = currentSquadFilter === 'Semua'
+          ? allPlayers
+          : allPlayers.filter(function (p) {
+              return String(p.Posisi || '').toLowerCase() === currentSquadFilter.toLowerCase();
+            });
+
+        if (!filtered.length) {
+          playersWrap.appendChild(makeEmpty(
+            currentSquadFilter === 'Semua'
+              ? 'Data skuad pemain belum tersedia.'
+              : 'Belum ada pemain di posisi ' + currentSquadFilter + '.'
+          ));
+          return;
+        }
+
+        filtered.forEach(function (p) {
+          const st = String(p.Status || 'Aktif');
+          const badgeCls = st === 'Aktif' ? 'badge-ok' : (st === 'Nonaktif' ? 'badge-danger' : 'badge-warn');
+          const fallbackPhoto = 'https://placehold.co/400x300/101c2b/d8b66a?text=%23' + encodeURIComponent(p.Nomor || 'FC');
+          const img = el('img', {
+            src: p.Foto || fallbackPhoto,
+            alt: p.Nama || 'Pemain'
+          });
+          img.onerror = function () { img.src = fallbackPhoto; };
+
+          playersWrap.appendChild(el('div', { className: 'card player-card' }, [
+            el('div', { className: 'player-photo-wrap' }, [
+              img,
+              el('span', { className: 'player-number-badge', textContent: '#' + (p.Nomor || '-') })
+            ]),
+            el('div', { className: 'player-body' }, [
+              el('div', {
+                style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }
+              }, [
+                el('span', { className: 'tag', textContent: p.Posisi || 'Pemain' }),
+                el('span', { className: 'tag ' + badgeCls, textContent: st })
+              ]),
+              el('h3', { textContent: p.Nama || '-' }),
+              p['Tanggal Lahir'] ? el('p', { textContent: 'Lahir: ' + dateText(p['Tanggal Lahir']) }) : null
+            ])
+          ]));
+        });
+      }
+
+      function renderNextMatchCountdown(clubName) {
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+
+        const matches = (DATA.jadwal || []).slice().sort(function (a, b) {
+          const da = new Date((a.Tanggal || '2099-12-31') + 'T' + (a.Waktu || '00:00') + ':00').getTime();
+          const db = new Date((b.Tanggal || '2099-12-31') + 'T' + (b.Waktu || '00:00') + ':00').getTime();
+          return da - db;
+        });
+
+        const now = Date.now();
+        const next = matches.find(function (m) {
+          if (String(m.Status || '').toLowerCase() === 'selesai') return false;
+          const ts = new Date(m.Tanggal + 'T' + (m.Waktu || '00:00') + ':00').getTime();
+          return !isNaN(ts) && ts >= now;
+        }) || matches.find(function (m) {
+          return String(m.Status || '').toLowerCase() !== 'selesai';
+        });
+
+        if (!next) {
+          $('nextMatchComp').textContent = 'MATCHDAY';
+          $('nextMatchTeams').textContent = 'Belum Ada Jadwal Terdekat';
+          $('nextMatchMeta').textContent = 'Nantikan pengumuman jadwal pertandingan berikutnya.';
+          ['cdDays', 'cdHours', 'cdMins', 'cdSecs'].forEach(function (id) { $(id).textContent = '00'; });
+          return;
+        }
+
+        $('nextMatchComp').textContent = next.Kompetisi || 'MATCHDAY';
+        $('nextMatchTeams').textContent = clubName + ' vs ' + next.Lawan;
+        $('nextMatchMeta').textContent = dateText(next.Tanggal) + ' • ' + (next.Waktu || 'TBD') + ' WIB • ' + (next.Lokasi || 'Stadion Utama');
+
+        const targetTime = new Date(next.Tanggal + 'T' + (next.Waktu || '00:00') + ':00').getTime();
+        const updateTick = function () {
+          const diff = Math.max(0, targetTime - Date.now());
+          const days = Math.floor(diff / 86400000);
+          const hours = Math.floor((diff % 86400000) / 3600000);
+          const mins = Math.floor((diff % 3600000) / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+
+          $('cdDays').textContent = String(days).padStart(2, '0');
+          $('cdHours').textContent = String(hours).padStart(2, '0');
+          $('cdMins').textContent = String(mins).padStart(2, '0');
+          $('cdSecs').textContent = String(secs).padStart(2, '0');
+        };
+
+        if (!isNaN(targetTime)) {
+          updateTick();
+          countdownTimer = setInterval(updateTick, 1000);
+        }
+      }
+
+      function openGalleryModal(index) {
+        const item = (DATA.galeri || [])[index];
+        if (!item || !item.Foto) return;
+        $('modalImg').src = item.Foto;
+        $('modalTitle').textContent = item.Judul || 'Dokumentasi Klub';
+        $('modalCaption').textContent = dateText(item.Tanggal) + (item.Keterangan ? ' — ' + item.Keterangan : '');
+        $('galleryModal').classList.remove('hidden');
+      }
+
+      function closeGalleryModal(event) {
+        if (event && event.target !== $('galleryModal')) return;
+        $('galleryModal').classList.add('hidden');
+        $('modalImg').src = '';
+      }
+
+      async function adminLogin(event) {
+        event.preventDefault();
+        const btn = $('btnLoginSubmit');
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa...';
+
+        try {
+          const pwd = $('password').value;
+          TOKEN = await callServer('login', pwd);
+          sessionStorage.setItem('bb_admin_token', TOKEN);
+          $('password').value = '';
+          await enterAdminDashboard();
+          showToast('Login admin berhasil.');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Login gagal.', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Login Admin';
+        }
+      }
+
+      async function demoAdminLogin() {
+        TOKEN = await callServer('login', 'DemoPassword12345');
+        sessionStorage.setItem('bb_admin_token', TOKEN);
+        await enterAdminDashboard();
+        showToast('Masuk sebagai Admin Demo.');
+      }
+
+      async function runFirstAdminSetup() {
+        const pwd = $('initAdminPwd').value;
+        if (!pwd || pwd.length < 12) {
+          showToast('Password minimal 12 karakter.', true);
+          return;
+        }
+        try {
+          showToast('Menyiapkan database & password admin...');
+          TOKEN = await callServer('setupFirstAdmin', pwd);
+          sessionStorage.setItem('bb_admin_token', TOKEN);
+          $('firstSetupBox').classList.add('hidden');
+          await enterAdminDashboard();
+          showToast('Database & password admin berhasil disiapkan!');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal menyiapkan admin.', true);
+        }
+      }
+
+      async function enterAdminDashboard() {
+        $('loginBox').classList.add('hidden');
+        $('adminPanel').classList.remove('hidden');
+        DATA = await callServer('getAdminData', TOKEN);
+        renderAllPublic();
+        populateSettingsForm();
+        populatePosterPresets();
+        onTableChange();
+      }
+
+      async function logoutAdmin() {
+        try {
+          await callServer('logout', TOKEN);
+        } catch (e) {}
+        TOKEN = '';
+        sessionStorage.removeItem('bb_admin_token');
+        $('adminPanel').classList.add('hidden');
+        $('loginBox').classList.remove('hidden');
+        showToast('Anda telah keluar dari sesi admin.');
+      }
+
+      function switchAdminSection(secName, btnEl) {
+        ['data', 'settings', 'poster'].forEach(function (name) {
+          $('adminSec-' + name).classList.toggle('hidden', name !== secName);
+        });
+        document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
+          b.classList.remove('active');
+        });
+        if (btnEl) btnEl.classList.add('active');
+        if (secName === 'poster') generatePoster();
+      }
+
+      /* Admin CRUD */
+      function onTableChange() {
+        editingId = '';
+        pendingDeleteId = '';
+        renderAdminTable();
+        newRecord();
+      }
+
+      function renderAdminTable() {
+        const key = $('tableSelect').value;
+        const fields = TABLES[key];
+        const records = DATA[key] || [];
+        $('tableListTitle').textContent = 'Daftar ' + key.charAt(0).toUpperCase() + key.slice(1) + ' (' + records.length + ')';
+
+        const col1 = fields[0];
+        const col2 = fields[1] || '';
+
+        const headEl = $('adminHead');
+        clearEl(headEl);
+        const headCells = [el('th', { textContent: col1 })];
+        if (col2) headCells.push(el('th', { textContent: col2 }));
+        headCells.push(el('th', { textContent: 'Aksi' }));
+        headEl.appendChild(el('tr', {}, headCells));
+
+        const rowsEl = $('adminRows');
+        clearEl(rowsEl);
+        if (!records.length) {
+          rowsEl.appendChild(el('tr', {}, [
+            el('td', {
+              colspan: col2 ? '3' : '2',
+              style: { textAlign: 'center', color: 'var(--muted)' },
+              textContent: 'Belum ada data pada tabel ini.'
+            })
+          ]));
+          return;
+        }
+
+        records.forEach(function (rec) {
+          const isConfirming = pendingDeleteId === rec.ID;
+          const actionBtns = [
+            el('button', {
+              type: 'button',
+              className: 'btn-xs',
+              style: { background: '#e2e8f0', color: '#0f172a' },
+              textContent: 'Edit',
+              onclick: function () { editRecord(rec.ID); }
+            })
+          ];
+
+          if (isConfirming) {
+            actionBtns.push(el('button', {
+              type: 'button',
+              className: 'btn-xs',
+              style: { background: '#dc2626', color: '#fff' },
+              textContent: 'Yakin Hapus?',
+              onclick: function () { confirmDeleteRecord(rec.ID); }
+            }));
+            actionBtns.push(el('button', {
+              type: 'button',
+              className: 'btn-xs',
+              style: { background: '#cbd5e1', color: '#0f172a' },
+              textContent: 'Batal',
+              onclick: cancelDelete
+            }));
+          } else {
+            actionBtns.push(el('button', {
+              type: 'button',
+              className: 'btn-xs',
+              style: { background: '#fee2e2', color: '#991b1b' },
+              textContent: 'Hapus',
+              onclick: function () { askDeleteRecord(rec.ID); }
+            }));
+          }
+
+          const rowCells = [el('td', {}, [el('strong', { textContent: rec[col1] || '-' })])];
+          if (col2) rowCells.push(el('td', { textContent: rec[col2] || '-' }));
+          rowCells.push(el('td', {}, [el('div', { className: 'actions' }, actionBtns)]));
+          rowsEl.appendChild(el('tr', {}, rowCells));
+        });
+      }
+
+      function newRecord() {
+        editingId = '';
+        $('formTitle').textContent = 'Tambah Data Baru';
+        const key = $('tableSelect').value;
+        const wrap = $('formFields');
+        clearEl(wrap);
+        TABLES[key].forEach(function (field) {
+          wrap.appendChild(buildFieldNode(key, field, ''));
+        });
+      }
+
+      function editRecord(id) {
+        const key = $('tableSelect').value;
+        const record = (DATA[key] || []).find(function (r) { return r.ID === id; });
+        if (!record) return;
+
+        editingId = id;
+        $('formTitle').textContent = 'Edit Data';
+        const wrap = $('formFields');
+        clearEl(wrap);
+        TABLES[key].forEach(function (field) {
+          wrap.appendChild(buildFieldNode(key, field, record[field]));
+        });
+      }
+
+      function makeSelectNode(name, options, currentVal) {
+        return el('select', { name: name, className: 'form-control' }, options.map(function (opt) {
+          const props = { value: opt, textContent: opt };
+          if (String(currentVal || '') === opt) props.selected = 'selected';
+          return el('option', props);
+        }));
+      }
+
+      function buildFieldNode(tableKey, field, value) {
+        const val = value !== undefined && value !== null ? String(value) : '';
+        const inputId = 'fld_' + field.replace(/\s+/g, '_');
+
+        if (field === 'Posisi' && tableKey === 'pemain') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            makeSelectNode(field, ['Kiper', 'Bek', 'Gelandang', 'Penyerang'], val)
+          ]);
+        }
+
+        if (field === 'Status' && tableKey === 'pemain') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            makeSelectNode(field, ['Aktif', 'Cedera', 'Akumulasi', 'Nonaktif'], val)
+          ]);
+        }
+
+        if (field === 'Status' && tableKey === 'absensi') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            makeSelectNode(field, ['Hadir', 'Izin', 'Sakit', 'Alpa'], val)
+          ]);
+        }
+
+        if (field === 'Jenis' && tableKey === 'kas') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            makeSelectNode(field, ['Pemasukan', 'Pengeluaran'], val)
+          ]);
+        }
+
+        if (field === 'Jenis' && tableKey === 'jersey') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            makeSelectNode(field, ['Home', 'Away', 'Third', 'Goalkeeper', 'Training'], val)
+          ]);
+        }
+
+        if (field === 'Foto') {
+          const textInput = el('input', {
+            type: 'text',
+            id: inputId,
+            name: field,
+            value: val,
+            className: 'form-control',
+            placeholder: 'https://...'
+          });
+          const fileInput = el('input', {
+            type: 'file',
+            accept: 'image/*',
+            style: { fontSize: '12px' }
+          });
+          fileInput.addEventListener('change', function () {
+            handleImageUpload(fileInput, inputId);
+          });
+
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field + ' (URL atau Unggah ke Drive)' }),
+            textInput,
+            el('div', { className: 'upload-row' }, [fileInput])
+          ]);
+        }
+
+        if (field === 'Tanggal' || field === 'Tanggal Lahir') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            el('input', { type: 'date', name: field, value: val, className: 'form-control', required: 'required' })
+          ]);
+        }
+
+        if (field === 'Waktu') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            el('input', { type: 'time', name: field, value: val, className: 'form-control', required: 'required' })
+          ]);
+        }
+
+        if (field === 'Nominal' || field === 'Nomor' || field === 'Skor Klub' || field === 'Skor Lawan') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            el('input', { type: 'number', name: field, value: val, className: 'form-control', required: 'required' })
+          ]);
+        }
+
+        if (field === 'Keterangan') {
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: field }),
+            el('textarea', { name: field, className: 'form-control', rows: '2', textContent: val })
+          ]);
+        }
+
+        return el('div', { className: 'form-group' }, [
+          el('label', { textContent: field }),
+          el('input', { type: 'text', name: field, value: val, className: 'form-control', required: 'required' })
+        ]);
+      }
+
+      async function handleImageUpload(fileInput, targetInputId) {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Ukuran gambar maksimal 5 MB.', true);
+          fileInput.value = '';
+          return;
+        }
+
+        showToast('Mengunggah foto ke Google Drive...');
+        const reader = new FileReader();
+        reader.onload = async function () {
+          try {
+            const base64Data = reader.result.split(',')[1];
+            const res = await callServer('uploadImage', TOKEN, base64Data, file.name, file.type);
+            if (res && res.url) {
+              $(targetInputId).value = res.url;
+              showToast('Foto berhasil diunggah ke Drive!');
+            }
+          } catch (err) {
+            showToast(err && err.message ? err.message : 'Gagal mengunggah gambar.', true);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function saveForm(event) {
+        event.preventDefault();
+        const btn = $('btnSaveRecord');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+
+        const key = $('tableSelect').value;
+        const record = { ID: editingId };
+        new FormData(event.target).forEach(function (value, name) {
+          record[name] = value;
+        });
+
+        try {
+          await callServer('saveRecord', TOKEN, key, record);
+          DATA = await callServer('getAdminData', TOKEN);
+          renderAllPublic();
+          populatePosterPresets();
+          editingId = '';
+          renderAdminTable();
+          newRecord();
+          showToast('Data berhasil disimpan ke spreadsheet.');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal menyimpan data.', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Data';
+        }
+      }
+
+      function askDeleteRecord(id) {
+        pendingDeleteId = id;
+        renderAdminTable();
+      }
+
+      function cancelDelete() {
+        pendingDeleteId = '';
+        renderAdminTable();
+      }
+
+      async function confirmDeleteRecord(id) {
+        try {
+          await callServer('deleteRecord', TOKEN, $('tableSelect').value, id);
+          DATA = await callServer('getAdminData', TOKEN);
+          pendingDeleteId = '';
+          renderAllPublic();
+          renderAdminTable();
+          showToast('Data berhasil dihapus.');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal menghapus data.', true);
+        }
+      }
+
+      /* Settings & Password */
+      function populateSettingsForm() {
+        const s = (DATA.pengaturan && DATA.pengaturan[0]) || {};
+        $('setClubName').value = s['Nama Klub'] || 'BINA BERSAMA FC';
+        $('setClubDesc').value = s['Deskripsi'] || '';
+        $('setClubLogo').value = s['Logo'] || '';
+        $('setClubIg').value = s['Instagram'] || '';
+        $('setClubContact').value = s['Kontak'] || '';
+      }
+
+      async function saveClubSettingsForm(event) {
+        event.preventDefault();
+        const payload = {
+          'Nama Klub': $('setClubName').value,
+          'Deskripsi': $('setClubDesc').value,
+          'Logo': $('setClubLogo').value,
+          'Instagram': $('setClubIg').value,
+          'Kontak': $('setClubContact').value
+        };
+
+        try {
+          await callServer('saveSettings', TOKEN, payload);
+          DATA = await callServer('getAdminData', TOKEN);
+          renderAllPublic();
+          showToast('Pengaturan identitas klub berhasil diperbarui.');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal menyimpan pengaturan.', true);
+        }
+      }
+
+      async function changePasswordForm(event) {
+        event.preventDefault();
+        try {
+          await callServer('changeAdminPassword', TOKEN, $('oldPwd').value, $('newPwd').value);
+          $('oldPwd').value = '';
+          $('newPwd').value = '';
+          showToast('Password admin berhasil diperbarui.');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal memperbarui password.', true);
+        }
+      }
+
+      /* Poster Matchday Generator */
+      function populatePosterPresets() {
+        const presetSelect = $('posterMatchPreset');
+        clearEl(presetSelect);
+        presetSelect.appendChild(el('option', { value: '', textContent: '-- Pilih Jadwal Pertandingan --' }));
+        (DATA.jadwal || []).forEach(function (m, i) {
+          presetSelect.appendChild(el('option', {
+            value: String(i),
+            textContent: (m.Tanggal || '') + ' - vs ' + (m.Lawan || '')
+          }));
+        });
+      }
+
+      function applyMatchPreset() {
+        const idx = $('posterMatchPreset').value;
+        if (idx === '') return;
+        const m = (DATA.jadwal || [])[Number(idx)];
+        if (!m) return;
+
+        const settings = (DATA.pengaturan && DATA.pengaturan[0]) || {};
+        $('posterClub').value = settings['Nama Klub'] || 'BINA BERSAMA FC';
+        $('posterOpponent').value = m.Lawan || '';
+        $('posterComp').value = m.Kompetisi || 'FRIENDLY MATCH';
+        $('posterDate').value = m.Tanggal || '';
+        $('posterTime').value = m.Waktu || '';
+        $('posterLocation').value = m.Lokasi || '';
+        generatePoster();
+      }
+
+      function loadPosterAsset(inputEl, assetKey) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            posterAssets[assetKey] = img;
+            generatePoster();
+            showToast('Gambar berhasil dimuat ke poster.');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearPosterAsset(assetKey, inputId) {
+        posterAssets[assetKey] = null;
+        if ($(inputId)) $(inputId).value = '';
+        generatePoster();
+      }
+
+      function formatFullIndoDate(value) {
+        if (!value) return 'Minggu, 13 Desember 2026';
+        const str = String(value).trim();
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(str) ? new Date(str + 'T00:00:00') : new Date(str);
+        if (isNaN(d.getTime())) return str;
+        return d.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      function drawOutlinedText(ctx, text, x, y, font, fillStyle, strokeStyle, lineWidth, maxWidth) {
+        ctx.save();
+        ctx.font = font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+        if (strokeStyle && lineWidth > 0) {
+          ctx.lineWidth = lineWidth;
+          ctx.strokeStyle = strokeStyle;
+          if (maxWidth) ctx.strokeText(text, x, y, maxWidth);
+          else ctx.strokeText(text, x, y);
+        }
+        ctx.fillStyle = fillStyle;
+        if (maxWidth) ctx.fillText(text, x, y, maxWidth);
+        else ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function drawPosterAccents(ctx, w, h) {
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        /* Kiri Atas: Deretan Panah >>> putih outline hitam */
+        const rowCounts = [5, 4, 3, 1];
+        const startX = 48;
+        const startY = 58;
+        const stepX = 46;
+        const stepY = 52;
+
+        rowCounts.forEach(function (count, rIdx) {
+          for (let c = 0; c < count; c++) {
+            const cx = startX + c * stepX;
+            const cy = startY + rIdx * stepY;
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, cy - 13);
+            ctx.lineTo(cx + 8, cy);
+            ctx.lineTo(cx - 10, cy + 13);
+            ctx.lineWidth = 14;
+            ctx.strokeStyle = '#000000';
+            ctx.stroke();
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
+        });
+
+        /* Kanan Bawah: Deretan Vertikal X putih outline hitam */
+        const xPos = w - 62;
+        const baseY = h - 300;
+        for (let i = 0; i < 4; i++) {
+          const yPos = baseY + i * 68;
+          ctx.beginPath();
+          ctx.moveTo(xPos - 14, yPos - 14);
+          ctx.lineTo(xPos + 14, yPos + 14);
+          ctx.moveTo(xPos + 14, yPos - 14);
+          ctx.lineTo(xPos - 14, yPos + 14);
+          ctx.lineWidth = 16;
+          ctx.strokeStyle = '#000000';
+          ctx.stroke();
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawStadiumBadge(ctx, cx, cy, size) {
+        ctx.save();
+        const r = size / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#000000';
+        ctx.stroke();
+
+        /* Atap & tribun stadion */
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 2, r * 0.68, r * 0.34, 0, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 4, r * 0.62, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(cx - r * 0.35, cy, r * 0.7, r * 0.22);
+        ctx.restore();
+      }
+
+      function drawTeamLogoSlot(ctx, img, teamName, cx, cy, maxBox, isOurClub) {
+        ctx.save();
+        if (img) {
+          const scale = Math.min(maxBox / img.width, maxBox / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 6;
+          ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        } else {
+          /* Perisai badge otomatis jika logo belum diunggah */
+          const r = maxBox * 0.42;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(cx - r, cy - r * 0.85);
+          ctx.lineTo(cx + r, cy - r * 0.85);
+          ctx.lineTo(cx + r, cy + r * 0.15);
+          ctx.quadraticCurveTo(cx + r, cy + r * 0.85, cx, cy + r * 1.1);
+          ctx.quadraticCurveTo(cx - r, cy + r * 0.85, cx - r, cy + r * 0.15);
+          ctx.closePath();
+
+          ctx.fillStyle = isOurClub ? '#101c2b' : '#1e3a8a';
+          ctx.fill();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = isOurClub ? '#d8b66a' : '#facc15';
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          const words = String(teamName || 'FC').trim().split(/\s+/);
+          const initials = words.slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase() || 'FC';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 54px Oswald, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(initials, cx, cy - 6);
+
+          ctx.fillStyle = isOurClub ? '#d8b66a' : '#fde047';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.fillText(String(teamName || 'CLUB').toUpperCase().slice(0, 14), cx, cy + 46);
+        }
+        ctx.restore();
+      }
+
+      function generatePoster() {
+        const canvas = $('posterCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        const ratioParts = ($('posterRatio').value || '1080x1080').split('x');
+        const w = Number(ratioParts[0]) || 1080;
+        const h = Number(ratioParts[1]) || 1080;
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+
+        const styleMode = $('posterStyle').value || 'photo';
+        const overlayPct = Number($('posterOverlay').value || 0);
+        const offsetYPct = Number($('posterOffsetY').value || 0);
+        if ($('posterOverlayVal')) $('posterOverlayVal').textContent = overlayPct + '%';
+
+        const compText = ($('posterComp').value || 'FRIENDLY MATCH').toUpperCase();
+        const ourName = ($('posterClub').value || 'BINA BERSAMA FC').toUpperCase();
+        const oppName = ($('posterOpponent').value || 'OPPONENT FC').toUpperCase();
+        const dateFull = formatFullIndoDate($('posterDate').value);
+        const rawTime = $('posterTime').value;
+        const timeStr = rawTime ? 'Kick Off ' + rawTime.replace(':', '.') + ' WIB' : 'Kick Off 15.30 WIB';
+        const locStr = $('posterLocation').value || 'Lapangan Utama';
+
+        if (styleMode === 'classic') {
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#0b1523');
+          grad.addColorStop(1, '#1e334d');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = '#d8b66a';
+          ctx.fillRect(0, 0, w, 18);
+          ctx.fillRect(0, h - 18, w, 18);
+
+          ctx.strokeStyle = 'rgba(216, 182, 106, 0.35)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(48, 48, w - 96, h - 96);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#d8b66a';
+          ctx.font = 'bold 34px Arial';
+          ctx.fillText(compText, w / 2, h * 0.12);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 86px Oswald, Arial';
+          ctx.fillText('MATCH DAY', w / 2, h * 0.2);
+
+          ctx.font = 'bold 60px Oswald, Arial';
+          ctx.fillText(ourName, w / 2, h * 0.36);
+
+          ctx.fillStyle = '#d8b66a';
+          ctx.font = 'bold 80px Oswald, Arial';
+          ctx.fillText('VS', w / 2, h * 0.48);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 60px Oswald, Arial';
+          ctx.fillText(oppName, w / 2, h * 0.6);
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.fillRect(140, h * 0.68, w - 280, 220);
+
+          ctx.fillStyle = '#d8b66a';
+          ctx.font = 'bold 36px Arial';
+          ctx.fillText(dateFull, w / 2, h * 0.73);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '32px Arial';
+          ctx.fillText(timeStr, w / 2, h * 0.785);
+          ctx.fillText(locStr, w / 2, h * 0.835);
+
+          ctx.fillStyle = '#d8b66a';
+          ctx.font = 'bold 26px Arial';
+          ctx.fillText('ONE CLUB. ONE FAMILY.', w / 2, h * 0.92);
+          return;
+        }
+
+        /* MODE FOTO BACKGROUND (GAYA GAMBAR 1) */
+        if (posterAssets.bg) {
+          const img = posterAssets.bg;
+          const scale = Math.max(w / img.width, h / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          const dx = (w - dw) / 2;
+          const dy = (h - dh) / 2 + (offsetYPct / 100) * h;
+          ctx.drawImage(img, dx, dy, dw, dh);
+        } else {
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+          bgGrad.addColorStop(0, '#1e293b');
+          bgGrad.addColorStop(0.65, '#0f172a');
+          bgGrad.addColorStop(1, '#14532d');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.font = 'bold 28px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('UPLOAD FOTO BACKGROUND DI PANEL KIRI', w / 2, h * 0.34);
+        }
+
+        /* Lapisan penggelap opsional agar teks kontras */
+        if (overlayPct > 0) {
+          ctx.fillStyle = 'rgba(10, 18, 30, ' + (overlayPct / 100) + ')';
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        /* Aksen grafis >>> dan XXX */
+        if ($('posterAccents') && $('posterAccents').checked) {
+          drawPosterAccents(ctx, w, h);
+        }
+
+        /* Posisi vertikal elemen teks & logo proporsional */
+        const titleY = h * 0.54;
+        const dateY = h * 0.625;
+        const timeY = h * 0.672;
+        const locY = h * 0.725;
+        const logoY = h * 0.86;
+
+        /* Judul Kompetisi / Friendly Match (Putih tebal + Outline Hitam) */
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        drawOutlinedText(
+          ctx,
+          compText,
+          w / 2,
+          titleY,
+          '900 84px Oswald, Impact, Arial Black, sans-serif',
+          '#ffffff',
+          '#000000',
+          18,
+          w - 120
+        );
+        ctx.restore();
+
+        /* Tanggal Lengkap (Minggu, 13 Desember 2026) */
+        drawOutlinedText(
+          ctx,
+          dateFull,
+          w / 2,
+          dateY,
+          '800 38px "Plus Jakarta Sans", Arial, sans-serif',
+          '#ffffff',
+          '#000000',
+          12,
+          w - 140
+        );
+
+        /* Waktu Kick Off */
+        drawOutlinedText(
+          ctx,
+          timeStr,
+          w / 2,
+          timeY,
+          '800 38px "Plus Jakarta Sans", Arial, sans-serif',
+          '#ffffff',
+          '#000000',
+          12,
+          w - 140
+        );
+
+        /* Lokasi Stadion + Ikon Stadion */
+        ctx.save();
+        ctx.font = '800 38px "Plus Jakarta Sans", Arial, sans-serif';
+        const locWidth = ctx.measureText(locStr).width;
+        const iconSize = 42;
+        const gap = 12;
+        const totalLocW = iconSize + gap + locWidth;
+        const iconCx = (w - totalLocW) / 2 + iconSize / 2;
+        const textCx = iconCx + iconSize / 2 + gap + locWidth / 2;
+
+        drawStadiumBadge(ctx, iconCx, locY - 2, iconSize);
+        drawOutlinedText(
+          ctx,
+          locStr,
+          textCx,
+          locY,
+          '800 38px "Plus Jakarta Sans", Arial, sans-serif',
+          '#ffffff',
+          '#000000',
+          12,
+          w - 200
+        );
+        ctx.restore();
+
+        /* Logo Tim Kiri, Tulisan Vs, & Logo Tim Kanan */
+        const oppOnLeft = ($('posterLogoSide').value || 'opp-left') === 'opp-left';
+        const leftImg = oppOnLeft ? posterAssets.oppLogo : posterAssets.ourLogo;
+        const leftName = oppOnLeft ? oppName : ourName;
+        const leftIsOurs = !oppOnLeft;
+
+        const rightImg = oppOnLeft ? posterAssets.ourLogo : posterAssets.oppLogo;
+        const rightName = oppOnLeft ? ourName : oppName;
+        const rightIsOurs = oppOnLeft;
+
+        drawTeamLogoSlot(ctx, leftImg, leftName, w * 0.31, logoY, 230, leftIsOurs);
+        drawTeamLogoSlot(ctx, rightImg, rightName, w * 0.69, logoY, 230, rightIsOurs);
+
+        /* Tulisan Vs di tengah (Maroon/Ungu tua + Outline Putih tebal) */
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 12;
+        drawOutlinedText(
+          ctx,
+          'Vs',
+          w / 2,
+          logoY + 6,
+          'italic 900 76px "Plus Jakarta Sans", Arial Black, sans-serif',
+          '#5b1846',
+          '#ffffff',
+          16,
+          160
+        );
+        ctx.restore();
+      }
+
+      function downloadPoster() {
+        generatePoster();
+        const link = document.createElement('a');
+        link.download = 'Matchday-Poster.png';
+        link.href = $('posterCanvas').toDataURL('image/png');
+        link.click();
+      }
+
+      /* Ekspos fungsi ke atribut onclick/onsubmit HTML */
+      window.navigateTo = navigateTo;
+      window.toggleMobileNav = toggleMobileNav;
+      window.filterSquad = filterSquad;
+      window.openGalleryModal = openGalleryModal;
+      window.closeGalleryModal = closeGalleryModal;
+      window.adminLogin = adminLogin;
+      window.demoAdminLogin = demoAdminLogin;
+      window.runFirstAdminSetup = runFirstAdminSetup;
+      window.logoutAdmin = logoutAdmin;
+      window.switchAdminSection = switchAdminSection;
+      window.onTableChange = onTableChange;
+      window.newRecord = newRecord;
+      window.editRecord = editRecord;
+      window.saveForm = saveForm;
+      window.askDeleteRecord = askDeleteRecord;
+      window.cancelDelete = cancelDelete;
+      window.confirmDeleteRecord = confirmDeleteRecord;
+      window.handleImageUpload = handleImageUpload;
+      window.saveClubSettingsForm = saveClubSettingsForm;
+      window.changePasswordForm = changePasswordForm;
+      window.applyMatchPreset = applyMatchPreset;
+      window.loadPosterAsset = loadPosterAsset;
+      window.clearPosterAsset = clearPosterAsset;
+      window.generatePoster = generatePoster;
+      window.downloadPoster = downloadPoster;
+
+      /* Inisialisasi Aplikasi */
+      async function initApp() {
+        const savedPage = sessionStorage.getItem('bb_active_page');
+        if (savedPage && document.getElementById('page-' + savedPage)) {
+          navigateTo(savedPage);
+        }
+
+        if (!IS_LIVE_BACKEND) {
+          $('previewModeHint').classList.remove('hidden');
+          $('btnDemoLogin').classList.remove('hidden');
+        }
+
+        try {
+          DATA = await callServer('getPublicData');
+          if (!DATA || typeof DATA !== 'object') {
+            throw new Error('Data dari server kosong.');
+          }
+
+          renderAllPublic();
+
+          if (IS_LIVE_BACKEND && DATA._hasAdmin === false) {
+            $('firstSetupBox').classList.remove('hidden');
+          }
+
+          if (TOKEN) {
+            const valid = await callServer('verifySession', TOKEN);
+            if (valid) {
+              await enterAdminDashboard();
+            } else {
+              TOKEN = '';
+              sessionStorage.removeItem('bb_admin_token');
+            }
+          }
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          $('nextMatchComp').textContent = 'STATUS KONEKSI';
+          $('nextMatchTeams').textContent = 'Gagal Memuat Database';
+          const metaEl = $('nextMatchMeta');
+          clearEl(metaEl);
+          metaEl.appendChild(document.createTextNode(msg));
+          metaEl.appendChild(el('br'));
+          metaEl.appendChild(el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            style: { marginTop: '10px' },
+            textContent: 'Muat Ulang Data',
+            onclick: function () { initApp(); }
+          }));
+          showToast('Gagal memuat data klub: ' + msg, true);
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
