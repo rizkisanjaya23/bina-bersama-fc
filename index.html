@@ -754,6 +754,127 @@
       gap: 12px;
     }
 
+    .gallery-cover-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .gallery-cover-wrap img {
+      margin-bottom: 0 !important;
+    }
+
+    .gallery-count-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(11, 21, 35, 0.88);
+      color: var(--gold);
+      border: 1px solid rgba(216, 182, 106, 0.5);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-media-wrap {
+      position: relative;
+      background: #0b1523;
+    }
+
+    .modal-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(11, 21, 35, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-nav-btn:hover {
+      background: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    .modal-thumbs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 20px 0;
+      overflow-x: auto;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-thumb-btn {
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      overflow: hidden;
+      width: 56px;
+      height: 42px;
+      flex-shrink: 0;
+      opacity: 0.6;
+    }
+
+    .modal-thumb-btn.active {
+      border-color: var(--gold-dark);
+      opacity: 1;
+    }
+
+    .modal-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .album-thumb-item {
+      position: relative;
+      height: 70px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b1523;
+    }
+
+    .album-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-thumb-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0;
+    }
+
     footer {
       background: var(--navy-dark);
       color: #cbd5e1;
@@ -1476,7 +1597,12 @@
   <!-- Modal Lightbox Galeri -->
   <div id="galleryModal" class="modal-backdrop hidden" onclick="closeGalleryModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <img id="modalImg" src="" alt="Dokumentasi Klub">
+      <div class="modal-media-wrap">
+        <img id="modalImg" src="" alt="Dokumentasi Klub">
+        <button type="button" id="modalPrevBtn" class="modal-nav-btn hidden" style="left:12px" onclick="stepGalleryModal(-1)" aria-label="Foto Sebelumnya">‹</button>
+        <button type="button" id="modalNextBtn" class="modal-nav-btn hidden" style="right:12px" onclick="stepGalleryModal(1)" aria-label="Foto Berikutnya">›</button>
+      </div>
+      <div id="modalThumbs" class="modal-thumbs hidden"></div>
       <div class="modal-footer">
         <div>
           <strong id="modalTitle" style="display:block;font-size:15px"></strong>
@@ -1567,6 +1693,8 @@
       let pendingDeleteId = '';
       let currentSquadFilter = 'Semua';
       let countdownTimer = null;
+      let activeModalAlbumIdx = -1;
+      let activeModalPhotoIdx = 0;
       const posterAssets = {
         bg: null,
         ourLogo: null,
@@ -1738,6 +1866,14 @@
           return 'https://drive.google.com/thumbnail?id=' + fileMatch[1] + '&sz=w1000';
         }
         return str;
+      }
+
+      function parsePhotoList(rawFoto) {
+        if (!rawFoto) return [];
+        return String(rawFoto)
+          .split(/\r?\n|\|/)
+          .map(function (item) { return item.trim(); })
+          .filter(Boolean);
       }
 
       function makeImage(url, alt, height) {
@@ -2086,12 +2222,23 @@
         const galleryList = DATA.galeri || [];
         if (galleryList.length) {
           galleryList.forEach(function (g, idx) {
+            const photos = parsePhotoList(g.Foto);
+            const coverUrl = photos[0] || '';
+            const coverNode = coverUrl
+              ? el('div', { className: 'gallery-cover-wrap' }, [
+                  makeImage(coverUrl, g.Judul, 200),
+                  photos.length > 1
+                    ? el('span', { className: 'gallery-count-badge', textContent: photos.length + ' Foto' })
+                    : null
+                ])
+              : null;
+
             galleryWrap.appendChild(el('div', {
               className: 'card',
               style: { cursor: 'pointer' },
-              onclick: function () { openGalleryModal(idx); }
+              onclick: function () { openGalleryModal(idx, 0); }
             }, [
-              makeImage(g.Foto, g.Judul, 200),
+              coverNode,
               el('span', { className: 'tag', textContent: dateText(g.Tanggal) }),
               el('h3', { textContent: g.Judul || '-' }),
               el('p', { textContent: g.Keterangan || '' })
@@ -2213,20 +2360,76 @@
         }
       }
 
-      function openGalleryModal(index) {
-        const item = (DATA.galeri || [])[index];
-        if (!item || !item.Foto) return;
-        $('modalImg').src = normalizeDriveImageUrl(item.Foto);
-        $('modalTitle').textContent = item.Judul || 'Dokumentasi Klub';
+      function renderModalSlide() {
+        const item = (DATA.galeri || [])[activeModalAlbumIdx];
+        if (!item) return;
+
+        const photos = parsePhotoList(item.Foto);
+        if (!photos.length) return;
+
+        if (activeModalPhotoIdx < 0) activeModalPhotoIdx = photos.length - 1;
+        if (activeModalPhotoIdx >= photos.length) activeModalPhotoIdx = 0;
+
+        $('modalImg').src = normalizeDriveImageUrl(photos[activeModalPhotoIdx]);
+        const counterPrefix = photos.length > 1 ? ' (' + (activeModalPhotoIdx + 1) + '/' + photos.length + ')' : '';
+        $('modalTitle').textContent = (item.Judul || 'Dokumentasi Klub') + counterPrefix;
         $('modalCaption').textContent = dateText(item.Tanggal) + (item.Keterangan ? ' — ' + item.Keterangan : '');
+
+        const hasMulti = photos.length > 1;
+        $('modalPrevBtn').classList.toggle('hidden', !hasMulti);
+        $('modalNextBtn').classList.toggle('hidden', !hasMulti);
+
+        const thumbsWrap = $('modalThumbs');
+        clearEl(thumbsWrap);
+        if (hasMulti) {
+          thumbsWrap.classList.remove('hidden');
+          photos.forEach(function (url, idx) {
+            const btn = el('button', {
+              type: 'button',
+              className: 'modal-thumb-btn' + (idx === activeModalPhotoIdx ? ' active' : ''),
+              onclick: function () {
+                activeModalPhotoIdx = idx;
+                renderModalSlide();
+              }
+            }, [
+              el('img', { src: normalizeDriveImageUrl(url), alt: 'Foto ' + (idx + 1) })
+            ]);
+            thumbsWrap.appendChild(btn);
+          });
+        } else {
+          thumbsWrap.classList.add('hidden');
+        }
+      }
+
+      function openGalleryModal(albumIndex, photoIndex) {
+        const item = (DATA.galeri || [])[albumIndex];
+        const photos = item ? parsePhotoList(item.Foto) : [];
+        if (!item || !photos.length) return;
+
+        activeModalAlbumIdx = albumIndex;
+        activeModalPhotoIdx = photoIndex || 0;
+        renderModalSlide();
         $('galleryModal').classList.remove('hidden');
+      }
+
+      function stepGalleryModal(delta) {
+        activeModalPhotoIdx += delta;
+        renderModalSlide();
       }
 
       function closeGalleryModal(event) {
         if (event && event.target !== $('galleryModal')) return;
         $('galleryModal').classList.add('hidden');
         $('modalImg').src = '';
+        activeModalAlbumIdx = -1;
       }
+
+      document.addEventListener('keydown', function (e) {
+        if ($('galleryModal').classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') stepGalleryModal(-1);
+        else if (e.key === 'ArrowRight') stepGalleryModal(1);
+        else if (e.key === 'Escape') closeGalleryModal();
+      });
 
       async function adminLogin(event) {
         event.preventDefault();
@@ -2459,6 +2662,60 @@
           ]);
         }
 
+        if (field === 'Foto' && tableKey === 'galeri') {
+          const textareaInput = el('textarea', {
+            id: inputId,
+            name: field,
+            rows: '3',
+            className: 'form-control',
+            placeholder: 'Satu URL foto per baris (otomatis terisi saat unggah)',
+            textContent: val
+          });
+          const previewGrid = el('div', { id: 'galeriAlbumPreview', className: 'album-preview-grid' });
+          const fileInput = el('input', {
+            type: 'file',
+            accept: 'image/*',
+            multiple: 'multiple',
+            style: { fontSize: '12px' }
+          });
+
+          const refreshAlbumPreview = function () {
+            clearEl(previewGrid);
+            const urls = parsePhotoList(textareaInput.value);
+            urls.forEach(function (u, idx) {
+              previewGrid.appendChild(el('div', { className: 'album-thumb-item' }, [
+                el('img', { src: normalizeDriveImageUrl(u), alt: 'Foto ' + (idx + 1) }),
+                el('button', {
+                  type: 'button',
+                  className: 'album-thumb-del',
+                  title: 'Hapus foto ini dari album',
+                  textContent: '×',
+                  onclick: function () {
+                    const updated = parsePhotoList(textareaInput.value);
+                    updated.splice(idx, 1);
+                    textareaInput.value = updated.join('\n');
+                    refreshAlbumPreview();
+                  }
+                })
+              ]));
+            });
+          };
+
+          textareaInput.addEventListener('input', refreshAlbumPreview);
+          fileInput.addEventListener('change', function () {
+            handleMultiGalleryUpload(fileInput, inputId, refreshAlbumPreview);
+          });
+
+          setTimeout(refreshAlbumPreview, 0);
+
+          return el('div', { className: 'form-group' }, [
+            el('label', { textContent: 'Foto Pertandingan (Bisa pilih banyak foto sekaligus)' }),
+            el('div', { className: 'upload-row', style: { marginBottom: '8px' } }, [fileInput]),
+            textareaInput,
+            previewGrid
+          ]);
+        }
+
         if (field === 'Foto') {
           const textInput = el('input', {
             type: 'text',
@@ -2543,6 +2800,53 @@
           }
         };
         reader.readAsDataURL(file);
+      }
+
+      function readFileAsBase64(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            resolve(reader.result.split(',')[1]);
+          };
+          reader.onerror = function () {
+            reject(new Error('Gagal membaca file ' + file.name));
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleMultiGalleryUpload(fileInput, targetInputId, onAfterUpdate) {
+        const files = Array.prototype.slice.call(fileInput.files || []);
+        if (!files.length) return;
+
+        let successCount = 0;
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (file.size > 5 * 1024 * 1024) {
+            showToast('File "' + file.name + '" dilewati (maksimal 5 MB).', true);
+            continue;
+          }
+
+          showToast('Mengunggah foto ' + (i + 1) + ' dari ' + files.length + ' ke Drive...');
+          try {
+            const base64Data = await readFileAsBase64(file);
+            const res = await callServer('uploadImage', TOKEN, base64Data, file.name, file.type);
+            if (res && res.url) {
+              const existing = parsePhotoList($(targetInputId).value);
+              existing.push(res.url);
+              $(targetInputId).value = existing.join('\n');
+              successCount++;
+              if (typeof onAfterUpdate === 'function') onAfterUpdate();
+            }
+          } catch (err) {
+            showToast('Gagal mengunggah "' + file.name + '": ' + (err && err.message ? err.message : ''), true);
+          }
+        }
+
+        fileInput.value = '';
+        if (successCount > 0) {
+          showToast(successCount + ' foto berhasil ditambahkan ke album! Klik Simpan Data.');
+        }
       }
 
       async function saveForm(event) {
@@ -3076,6 +3380,7 @@
       window.toggleMobileNav = toggleMobileNav;
       window.filterSquad = filterSquad;
       window.openGalleryModal = openGalleryModal;
+      window.stepGalleryModal = stepGalleryModal;
       window.closeGalleryModal = closeGalleryModal;
       window.adminLogin = adminLogin;
       window.demoAdminLogin = demoAdminLogin;
