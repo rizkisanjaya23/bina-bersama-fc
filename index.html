@@ -299,17 +299,83 @@
     }
 
     .hero {
+      position: relative;
+      overflow: hidden;
       background: radial-gradient(circle at top right, #233c5b, var(--navy-dark) 70%);
       color: #fff;
-      padding: 64px 0;
+      padding: 64px 0 74px;
       border-bottom: 3px solid var(--gold);
     }
 
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: opacity 1.1s ease-in-out, transform 6.5s ease-out;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .hero-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(105deg, rgba(11, 21, 35, 0.88) 0%, rgba(16, 28, 43, 0.72) 55%, rgba(11, 21, 35, 0.82) 100%);
+      pointer-events: none;
+    }
+
     .hero-grid {
+      position: relative;
+      z-index: 2;
       display: grid;
       grid-template-columns: 1.25fr 0.95fr;
       gap: 32px;
       align-items: center;
+    }
+
+    .hero-dots {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+    }
+
+    .hero-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.25);
+      padding: 0;
+      transition: all 0.25s;
+    }
+
+    .hero-dot.active {
+      width: 24px;
+      background: var(--gold);
+      border-color: var(--gold);
     }
 
     .hero small {
@@ -954,6 +1020,8 @@
     <!-- HALAMAN 1: HOME -->
     <div id="page-home" class="page-view active">
       <div class="hero">
+        <div class="hero-slides" id="heroSlides"></div>
+        <div class="hero-overlay hidden" id="heroOverlay"></div>
         <div class="container hero-grid">
           <div>
             <small>OFFICIAL FOOTBALL CLUB</small>
@@ -982,6 +1050,7 @@
             </div>
           </div>
         </div>
+        <div class="hero-dots hidden" id="heroDots"></div>
       </div>
 
       <section>
@@ -1439,7 +1508,16 @@
                       </div>
                     </div>
                     <div class="form-group">
-                      <label>Instagram Klub</label>
+                      <label>Background Slide Foto Beranda (Bisa pilih banyak foto)</label>
+                      <div class="upload-row" style="margin-bottom:8px;flex-wrap:wrap">
+                        <input type="file" id="setHeroSlideFiles" accept="image/*" multiple style="font-size:12px;flex:1">
+                        <button type="button" class="btn-xs" style="background:var(--gold-soft);color:#785310" onclick="importGalleryToHeroSlides()">+ Ambil dari Galeri</button>
+                      </div>
+                      <textarea id="setHeroSlides" class="form-control" rows="3" placeholder="Satu URL foto per baris (kosongkan untuk memakai background navy standar)"></textarea>
+                      <div id="heroSlidePreview" class="album-preview-grid"></div>
+                    </div>
+                    <div class="form-group">
+                      <label>Instagram Resmi</label>
                       <input type="text" id="setClubIg" class="form-control" placeholder="@binabersamafc">
                     </div>
                     <div class="form-group">
@@ -1682,7 +1760,8 @@
             'Deskripsi': 'Lebih dari sekadar sepak bola. Satu keluarga, satu perjuangan.',
             'Logo': '',
             'Instagram': '@binabersamafc',
-            'Kontak': '0812-3456-7890'
+            'Kontak': '0812-3456-7890',
+            'Hero Slide': ''
           }
         ]
       };
@@ -1693,6 +1772,8 @@
       let pendingDeleteId = '';
       let currentSquadFilter = 'Semua';
       let countdownTimer = null;
+      let heroSlideTimer = null;
+      let currentHeroSlide = 0;
       let activeModalAlbumIdx = -1;
       let activeModalPhotoIdx = 0;
       const posterAssets = {
@@ -2064,6 +2145,8 @@
           $('clubDescription').textContent = settings['Deskripsi'];
         }
 
+        renderHeroSlideshow(settings['Hero Slide'] || '');
+
         const contactParts = [];
         if (settings['Instagram']) contactParts.push('IG: ' + settings['Instagram']);
         if (settings['Kontak']) contactParts.push('Kontak: ' + settings['Kontak']);
@@ -2246,6 +2329,92 @@
           });
         } else {
           galleryWrap.appendChild(makeEmpty('Galeri dokumentasi belum tersedia.'));
+        }
+      }
+
+      function goToHeroSlide(index) {
+        const slides = document.querySelectorAll('#heroSlides .hero-slide');
+        const dots = document.querySelectorAll('#heroDots .hero-dot');
+        if (!slides.length) return;
+
+        currentHeroSlide = (index + slides.length) % slides.length;
+        slides.forEach(function (slide, idx) {
+          slide.classList.toggle('active', idx === currentHeroSlide);
+        });
+        dots.forEach(function (dot, idx) {
+          dot.classList.toggle('active', idx === currentHeroSlide);
+        });
+      }
+
+      function renderHeroSlideshow(rawSlides) {
+        if (heroSlideTimer) {
+          clearInterval(heroSlideTimer);
+          heroSlideTimer = null;
+        }
+
+        const slidesWrap = $('heroSlides');
+        const dotsWrap = $('heroDots');
+        const overlayEl = $('heroOverlay');
+        if (!slidesWrap || !dotsWrap || !overlayEl) return;
+
+        clearEl(slidesWrap);
+        clearEl(dotsWrap);
+
+        const urls = parsePhotoList(rawSlides);
+        if (!urls.length) {
+          overlayEl.classList.add('hidden');
+          dotsWrap.classList.add('hidden');
+          return;
+        }
+
+        overlayEl.classList.remove('hidden');
+        currentHeroSlide = 0;
+
+        urls.forEach(function (rawUrl, idx) {
+          const primaryUrl = normalizeDriveImageUrl(rawUrl);
+          const lh3Match = primaryUrl.match(/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+          let triedFallback = false;
+
+          const img = el('img', {
+            src: primaryUrl,
+            alt: 'Slide Klub ' + (idx + 1)
+          });
+          img.onerror = function () {
+            if (!triedFallback && lh3Match && lh3Match[1]) {
+              triedFallback = true;
+              img.src = 'https://lh3.googleusercontent.com/d/' + lh3Match[1];
+            }
+          };
+
+          slidesWrap.appendChild(el('div', {
+            className: 'hero-slide' + (idx === 0 ? ' active' : '')
+          }, [img]));
+
+          if (urls.length > 1) {
+            dotsWrap.appendChild(el('button', {
+              type: 'button',
+              className: 'hero-dot' + (idx === 0 ? ' active' : ''),
+              'aria-label': 'Slide ' + (idx + 1),
+              onclick: function () {
+                goToHeroSlide(idx);
+                if (heroSlideTimer) {
+                  clearInterval(heroSlideTimer);
+                  heroSlideTimer = setInterval(function () {
+                    goToHeroSlide(currentHeroSlide + 1);
+                  }, 5000);
+                }
+              }
+            }));
+          }
+        });
+
+        if (urls.length > 1) {
+          dotsWrap.classList.remove('hidden');
+          heroSlideTimer = setInterval(function () {
+            goToHeroSlide(currentHeroSlide + 1);
+          }, 5000);
+        } else {
+          dotsWrap.classList.add('hidden');
         }
       }
 
@@ -2902,30 +3071,82 @@
       }
 
       /* Settings & Password */
+      function refreshHeroSlidePreview() {
+        const previewGrid = $('heroSlidePreview');
+        const textareaEl = $('setHeroSlides');
+        if (!previewGrid || !textareaEl) return;
+
+        clearEl(previewGrid);
+        const urls = parsePhotoList(textareaEl.value);
+        urls.forEach(function (u, idx) {
+          previewGrid.appendChild(el('div', { className: 'album-thumb-item' }, [
+            el('img', { src: normalizeDriveImageUrl(u), alt: 'Slide ' + (idx + 1) }),
+            el('button', {
+              type: 'button',
+              className: 'album-thumb-del',
+              title: 'Hapus slide ini',
+              textContent: '×',
+              onclick: function () {
+                const updated = parsePhotoList(textareaEl.value);
+                updated.splice(idx, 1);
+                textareaEl.value = updated.join('\n');
+                refreshHeroSlidePreview();
+              }
+            })
+          ]));
+        });
+      }
+
+      function importGalleryToHeroSlides() {
+        const galleryList = DATA.galeri || [];
+        const collected = [];
+        galleryList.forEach(function (g) {
+          parsePhotoList(g.Foto).forEach(function (url) {
+            if (collected.indexOf(url) === -1) collected.push(url);
+          });
+        });
+
+        if (!collected.length) {
+          showToast('Belum ada foto di Galeri untuk diambil.', true);
+          return;
+        }
+
+        const existing = parsePhotoList($('setHeroSlides').value);
+        collected.forEach(function (url) {
+          if (existing.indexOf(url) === -1) existing.push(url);
+        });
+        $('setHeroSlides').value = existing.join('\n');
+        refreshHeroSlidePreview();
+        showToast(collected.length + ' foto galeri ditambahkan ke daftar slide. Klik Simpan Pengaturan.');
+      }
+
       function populateSettingsForm() {
         const s = (DATA.pengaturan && DATA.pengaturan[0]) || {};
-        $('setClubName').value = s['Nama Klub'] || 'BINA BERSAMA FC';
-        $('setClubDesc').value = s['Deskripsi'] || '';
-        $('setClubLogo').value = s['Logo'] || '';
-        $('setClubIg').value = s['Instagram'] || '';
-        $('setClubContact').value = s['Kontak'] || '';
+        if ($('setClubName')) $('setClubName').value = s['Nama Klub'] || 'BINA BERSAMA FC';
+        if ($('setClubDesc')) $('setClubDesc').value = s['Deskripsi'] || '';
+        if ($('setClubLogo')) $('setClubLogo').value = s['Logo'] || '';
+        if ($('setClubIg')) $('setClubIg').value = s['Instagram'] || '';
+        if ($('setClubContact')) $('setClubContact').value = s['Kontak'] || '';
+        if ($('setHeroSlides')) $('setHeroSlides').value = s['Hero Slide'] || '';
+        refreshHeroSlidePreview();
       }
 
       async function saveClubSettingsForm(event) {
         event.preventDefault();
         const payload = {
-          'Nama Klub': $('setClubName').value,
-          'Deskripsi': $('setClubDesc').value,
-          'Logo': $('setClubLogo').value,
-          'Instagram': $('setClubIg').value,
-          'Kontak': $('setClubContact').value
+          'Nama Klub': $('setClubName') ? $('setClubName').value : 'BINA BERSAMA FC',
+          'Deskripsi': $('setClubDesc') ? $('setClubDesc').value : '',
+          'Logo': $('setClubLogo') ? $('setClubLogo').value : '',
+          'Instagram': $('setClubIg') ? $('setClubIg').value : '',
+          'Kontak': $('setClubContact') ? $('setClubContact').value : '',
+          'Hero Slide': $('setHeroSlides') ? $('setHeroSlides').value : ''
         };
 
         try {
           await callServer('saveSettings', TOKEN, payload);
           DATA = await callServer('getAdminData', TOKEN);
           renderAllPublic();
-          showToast('Pengaturan identitas klub berhasil diperbarui.');
+          showToast('Pengaturan identitas & slide beranda berhasil diperbarui.');
         } catch (err) {
           showToast(err && err.message ? err.message : 'Gagal menyimpan pengaturan.', true);
         }
@@ -3395,6 +3616,7 @@
       window.cancelDelete = cancelDelete;
       window.confirmDeleteRecord = confirmDeleteRecord;
       window.handleImageUpload = handleImageUpload;
+      window.importGalleryToHeroSlides = importGalleryToHeroSlides;
       window.saveClubSettingsForm = saveClubSettingsForm;
       window.changePasswordForm = changePasswordForm;
       window.applyMatchPreset = applyMatchPreset;
@@ -3405,6 +3627,17 @@
 
       /* Inisialisasi Aplikasi */
       async function initApp() {
+        const heroFileInput = $('setHeroSlideFiles');
+        if (heroFileInput) {
+          heroFileInput.addEventListener('change', function () {
+            handleMultiGalleryUpload(heroFileInput, 'setHeroSlides', refreshHeroSlidePreview);
+          });
+        }
+        const heroTextArea = $('setHeroSlides');
+        if (heroTextArea) {
+          heroTextArea.addEventListener('input', refreshHeroSlidePreview);
+        }
+
         const savedPage = sessionStorage.getItem('bb_active_page');
         if (savedPage && document.getElementById('page-' + savedPage)) {
           navigateTo(savedPage);
