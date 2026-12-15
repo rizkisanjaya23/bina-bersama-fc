@@ -1035,6 +1035,34 @@
       flex-shrink: 0;
     }
 
+    .sb-team-monogram {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--navy-dark);
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .fixture-opp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .fixture-opp-row h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+
     .sb-score-box {
       background: var(--navy-dark);
       color: #fff;
@@ -1981,8 +2009,8 @@
 
       const TABLES = {
         pemain: ['Nama', 'Posisi', 'Nomor', 'Tanggal Lahir', 'Foto', 'Status'],
-        jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Kompetisi', 'Lokasi', 'Jersey', 'Maps', 'Status'],
-        hasil: ['Tanggal', 'Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi', 'Pencetak Gol', 'Catatan'],
+        jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Logo Lawan', 'Kompetisi', 'Lokasi', 'Jersey', 'Maps', 'Status'],
+        hasil: ['Tanggal', 'Lawan', 'Logo Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi', 'Pencetak Gol', 'Catatan'],
         kas: ['Tanggal', 'Jenis', 'Keterangan', 'Nominal', 'Petugas'],
         jersey: ['Nama', 'Jenis', 'Warna', 'Foto', 'Keterangan'],
         galeri: ['Tanggal', 'Judul', 'Foto', 'Keterangan']
@@ -1996,12 +2024,12 @@
           { ID: 'p4', Nama: 'Fajar Nugroho', Posisi: 'Penyerang', Nomor: '10', 'Tanggal Lahir': '1999-11-03', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=FW+%2310', Status: 'Aktif' }
         ],
         jadwal: [
-          { ID: 'j1', Tanggal: '2026-12-20', Waktu: '15:30', Lawan: 'Garuda Muda FC', Kompetisi: 'Friendly Match', Lokasi: 'Stadion Mini Utama', Jersey: 'Home Kit (Navy & Emas)', Maps: '', Status: 'Terjadwal' },
-          { ID: 'j2', Tanggal: '2026-12-27', Waktu: '08:00', Lawan: 'Persija Barat United', Kompetisi: 'Sparing Minggu', Lokasi: 'Lapangan Sintetis ABC', Jersey: 'Away Kit (Putih & Navy)', Maps: '', Status: 'Terjadwal' }
+          { ID: 'j1', Tanggal: '2026-12-20', Waktu: '15:30', Lawan: 'Garuda Muda FC', 'Logo Lawan': '', Kompetisi: 'Friendly Match', Lokasi: 'Stadion Mini Utama', Jersey: 'Home Kit (Navy & Emas)', Maps: '', Status: 'Terjadwal' },
+          { ID: 'j2', Tanggal: '2026-12-27', Waktu: '08:00', Lawan: 'Persija Barat United', 'Logo Lawan': '', Kompetisi: 'Sparing Minggu', Lokasi: 'Lapangan Sintetis ABC', Jersey: 'Away Kit (Putih & Navy)', Maps: '', Status: 'Terjadwal' }
         ],
         hasil: [
-          { ID: 'h1', Tanggal: '2026-12-06', Lawan: 'Nusantara FC', 'Skor Klub': '3', 'Skor Lawan': '1', Kompetisi: 'Friendly Match', 'Pencetak Gol': 'Fajar (2), Dimas (1)', Catatan: 'Dominan di babak kedua' },
-          { ID: 'h2', Tanggal: '2026-11-29', Lawan: 'Rajawali SC', 'Skor Klub': '2', 'Skor Lawan': '2', Kompetisi: 'Sparing Minggu', 'Pencetak Gol': 'Bagas, Fajar', Catatan: 'Laga sengit hingga menit akhir' }
+          { ID: 'h1', Tanggal: '2026-12-06', Lawan: 'Nusantara FC', 'Logo Lawan': '', 'Skor Klub': '3', 'Skor Lawan': '1', Kompetisi: 'Friendly Match', 'Pencetak Gol': 'Fajar (2), Dimas (1)', Catatan: 'Dominan di babak kedua' },
+          { ID: 'h2', Tanggal: '2026-11-29', Lawan: 'Rajawali SC', 'Logo Lawan': '', 'Skor Klub': '2', 'Skor Lawan': '2', Kompetisi: 'Sparing Minggu', 'Pencetak Gol': 'Bagas, Fajar', Catatan: 'Laga sengit hingga menit akhir' }
         ],
         kas: [
           { ID: 'k1', Tanggal: '2026-12-01', Jenis: 'Pemasukan', Keterangan: 'Iuran bulanan anggota', Nominal: '2500000', Petugas: 'Bendahara' },
@@ -2281,6 +2309,54 @@
           return 'https://drive.google.com/thumbnail?id=' + fileMatch[1] + '&sz=w1000';
         }
         return str;
+      }
+
+      function resolveOpponentLogo(record) {
+        if (record && record['Logo Lawan']) {
+          return normalizeDriveImageUrl(record['Logo Lawan']);
+        }
+        const oppLower = String((record && record.Lawan) || '').trim().toLowerCase();
+        if (!oppLower) return '';
+
+        const allMatches = (DATA.jadwal || []).concat(DATA.hasil || []);
+        const found = allMatches.find(function (item) {
+          return String(item.Lawan || '').trim().toLowerCase() === oppLower && item['Logo Lawan'];
+        });
+        return found ? normalizeDriveImageUrl(found['Logo Lawan']) : '';
+      }
+
+      function createTeamLogoBadge(logoUrl, teamName) {
+        if (logoUrl) {
+          const img = el('img', {
+            src: logoUrl,
+            alt: teamName || 'Logo Tim',
+            className: 'sb-team-logo'
+          });
+          img.addEventListener('error', function () {
+            if (this.dataset.retried !== '1' && this.src.indexOf('drive.google.com/thumbnail') > -1) {
+              const idMatch = this.src.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+              if (idMatch && idMatch[1]) {
+                this.dataset.retried = '1';
+                this.src = 'https://lh3.googleusercontent.com/d/' + idMatch[1];
+                return;
+              }
+            }
+            this.style.display = 'none';
+          });
+          return img;
+        }
+
+        const initials = String(teamName || 'FC')
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(function (part) { return part.charAt(0).toUpperCase(); })
+          .join('') || 'FC';
+
+        return el('span', {
+          className: 'sb-team-monogram',
+          textContent: initials
+        });
       }
 
       function parsePhotoList(rawFoto) {
@@ -2734,6 +2810,7 @@
         function createFixtureCard(m, isDone) {
           const mapsUrl = buildMapsUrl(m.Maps, m.Lokasi);
           const linkedScore = isDone ? findLinkedScore(m) : '';
+          const oppLogoUrl = resolveOpponentLogo(m);
           const statusText = m.Status || 'Terjadwal';
           const statusClass = isDone
             ? 'tag badge-ok'
@@ -2745,7 +2822,10 @@
                 el('span', { className: 'tag', textContent: m.Kompetisi || 'Friendly Match' }),
                 el('span', { className: statusClass, textContent: linkedScore ? ('Selesai • Skor ' + linkedScore) : statusText })
               ]),
-              el('h3', { style: { fontSize: '19px', marginTop: '14px' }, textContent: clubName + ' vs ' + (m.Lawan || '-') }),
+              el('div', { className: 'fixture-opp-row' }, [
+                oppLogoUrl ? createTeamLogoBadge(oppLogoUrl, m.Lawan) : null,
+                el('h3', { textContent: clubName + ' vs ' + (m.Lawan || '-') })
+              ]),
               m.Jersey ? el('div', { className: 'jersey-pill', textContent: '👕 Jersey: ' + m.Jersey }) : null
             ]),
             el('div', { className: 'fixture-meta-list' }, [
@@ -2899,10 +2979,12 @@
 
           const albumIdx = findMatchingGalleryIndex(r);
           const hasFooter = Boolean(r['Pencetak Gol'] || r.Catatan || albumIdx > -1);
+          const oppLogo = resolveOpponentLogo(r);
 
           const homeLogoEl = clubLogo
-            ? el('img', { src: clubLogo, alt: clubName, className: 'sb-team-logo' })
+            ? createTeamLogoBadge(clubLogo, clubName)
             : null;
+          const awayLogoEl = createTeamLogoBadge(oppLogo, r.Lawan || 'Lawan');
 
           listWrap.appendChild(el('div', { className: 'scoreboard-card ' + cardState }, [
             el('div', { className: 'sb-top' }, [
@@ -2923,6 +3005,7 @@
                 el('span', { textContent: String(opp) })
               ]),
               el('div', { className: 'sb-team away' }, [
+                awayLogoEl,
                 el('span', { textContent: r.Lawan || '-' })
               ])
             ]),
@@ -3453,9 +3536,10 @@
           return group;
         }
 
-        if (field === 'Foto') {
-          const inputId = 'field_foto_' + tableKey;
-          const isAlbumGallery = tableKey === 'galeri';
+        if (field === 'Foto' || field === 'Logo Lawan') {
+          const isLogoLawan = field === 'Logo Lawan';
+          const inputId = (isLogoLawan ? 'field_logo_lawan_' : 'field_foto_') + tableKey;
+          const isAlbumGallery = tableKey === 'galeri' && !isLogoLawan;
           const previewGrid = isAlbumGallery ? el('div', { className: 'album-preview-grid' }) : null;
 
           const urlInput = isAlbumGallery
@@ -3475,7 +3559,9 @@
                 type: 'text',
                 name: field,
                 className: 'form-control',
-                placeholder: 'URL gambar atau unggah dari HP/PC di bawah',
+                placeholder: isLogoLawan
+                  ? 'URL logo tim lawan atau unggah file PNG/JPG di bawah (opsional)'
+                  : 'URL gambar atau unggah dari HP/PC di bawah',
                 value: value || ''
               });
 
