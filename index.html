@@ -1051,11 +1051,31 @@
       border: 1px solid #cbd5e1;
     }
 
-    .fixture-opp-row {
+    .fixture-teams-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .fixture-team-line {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      text-transform: uppercase;
+    }
+
+    .fixture-vs-divider {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 1px;
+      padding-left: 44px;
     }
 
     .fixture-opp-row h3 {
@@ -2773,6 +2793,7 @@
 
         const settings = (DATA.pengaturan && DATA.pengaturan[0]) || {};
         const clubName = settings['Nama Klub'] || 'BINA BERSAMA FC';
+        const clubLogo = normalizeDriveImageUrl(settings['Logo'] || '');
         const list = DATA.jadwal || [];
         const resultsList = DATA.hasil || [];
 
@@ -2822,9 +2843,16 @@
                 el('span', { className: 'tag', textContent: m.Kompetisi || 'Friendly Match' }),
                 el('span', { className: statusClass, textContent: linkedScore ? ('Selesai • Skor ' + linkedScore) : statusText })
               ]),
-              el('div', { className: 'fixture-opp-row' }, [
-                oppLogoUrl ? createTeamLogoBadge(oppLogoUrl, m.Lawan) : null,
-                el('h3', { textContent: clubName + ' vs ' + (m.Lawan || '-') })
+              el('div', { className: 'fixture-teams-box' }, [
+                el('div', { className: 'fixture-team-line' }, [
+                  createTeamLogoBadge(clubLogo, clubName),
+                  el('span', { textContent: clubName })
+                ]),
+                el('div', { className: 'fixture-vs-divider', textContent: 'VS' }),
+                el('div', { className: 'fixture-team-line' }, [
+                  createTeamLogoBadge(oppLogoUrl, m.Lawan || 'Lawan'),
+                  el('span', { textContent: m.Lawan || '-' })
+                ])
               ]),
               m.Jersey ? el('div', { className: 'jersey-pill', textContent: '👕 Jersey: ' + m.Jersey }) : null
             ]),
