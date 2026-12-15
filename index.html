@@ -644,43 +644,332 @@
       border-color: var(--navy-dark);
     }
 
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalZoomIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     .player-card {
       position: relative;
       overflow: hidden;
       padding: 0;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+      animation: cardReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .player-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .player-card:hover {
+      transform: translateY(-7px);
+      border-color: var(--gold);
+      box-shadow: 0 18px 36px rgba(11, 21, 35, 0.16);
+    }
+
+    .player-card:hover::after {
+      left: 145%;
     }
 
     .player-photo-wrap {
       position: relative;
-      height: 210px;
-      background: linear-gradient(135deg, var(--navy-dark), var(--navy-light));
+      height: 245px;
+      background: linear-gradient(145deg, var(--navy-dark), #1c314a);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+
+    .player-photo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 21, 35, 0.72) 0%, rgba(11, 21, 35, 0.08) 45%, transparent 100%);
+      z-index: 1;
+      pointer-events: none;
     }
 
     .player-photo-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: top center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .player-card:hover .player-photo-wrap img {
+      transform: scale(1.07);
     }
 
     .player-number-badge {
       position: absolute;
       top: 12px;
       right: 12px;
+      z-index: 2;
       background: var(--gold);
       color: var(--navy-dark);
       font-family: 'Oswald', sans-serif;
       font-weight: 700;
-      font-size: 18px;
-      padding: 2px 10px;
+      font-size: 19px;
+      padding: 2px 11px;
       border-radius: 8px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s ease;
+    }
+
+    .player-card:hover .player-number-badge {
+      transform: scale(1.08);
+    }
+
+    .player-hover-cta {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      opacity: 0.88;
+      transform: translateY(3px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .player-card:hover .player-hover-cta {
+      opacity: 1;
+      transform: translateY(0);
+      color: var(--gold);
     }
 
     .player-body {
       padding: 16px 18px 18px;
+      background: #fff;
+    }
+
+    .player-mini-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .player-mini-pill {
+      background: #f1f5f9;
+      color: var(--navy-dark);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+
+    /* Modal Detail Profil & Statistik Pemain */
+    .player-modal-card {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 640px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      animation: modalZoomIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      border: 1px solid rgba(216, 182, 106, 0.35);
+    }
+
+    .player-modal-hero {
+      position: relative;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #1d3552 100%);
+      color: #fff;
+      padding: 24px 24px 0;
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 20px;
+      align-items: end;
+      overflow: hidden;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .player-modal-watermark {
+      position: absolute;
+      right: 16px;
+      top: -10px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 130px;
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(216, 182, 106, 0.12);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .player-modal-portrait {
+      width: 165px;
+      height: 195px;
+      border-radius: 12px 12px 0 0;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(216, 182, 106, 0.45);
+      border-bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .player-modal-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .player-modal-identity {
+      padding-bottom: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .player-modal-identity h2 {
+      margin: 8px 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+      text-transform: uppercase;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    .player-modal-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .player-modal-body {
+      padding: 20px 24px;
+    }
+
+    .player-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .player-stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .player-stat-box strong {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 28px;
+      line-height: 1.1;
+      color: var(--navy-dark);
+    }
+
+    .player-stat-box span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .player-match-history {
+      max-height: 165px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafbfc;
+    }
+
+    .player-match-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .player-match-row:last-child {
+      border-bottom: 0;
+    }
+
+    .lineup-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .lineup-chip {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .lineup-chip.selected {
+      background: var(--navy-dark);
+      border-color: var(--navy-dark);
+      color: var(--gold);
     }
 
     .table-wrap {
@@ -1355,6 +1644,26 @@
         font-size: 24px;
         padding: 6px 16px;
       }
+
+      .player-modal-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 20px;
+      }
+
+      .player-modal-portrait {
+        margin: 0 auto;
+        width: 145px;
+        height: 170px;
+      }
+
+      .player-modal-meta {
+        justify-content: center;
+      }
+
+      .player-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
@@ -2009,6 +2318,39 @@
     </div>
   </div>
 
+  <!-- Modal Profil & Statistik Pemain -->
+  <div id="playerModal" class="modal-backdrop hidden" onclick="closePlayerModal()">
+    <div class="player-modal-card" onclick="event.stopPropagation()">
+      <div class="player-modal-hero">
+        <div class="player-modal-watermark" id="pmWatermark">#0</div>
+        <div class="player-modal-portrait" id="pmPortrait"></div>
+        <div class="player-modal-identity">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="tag" id="pmPosition">POSISI</span>
+            <span class="tag badge-ok" id="pmStatus">AKTIF</span>
+          </div>
+          <h2 id="pmName">Nama Pemain</h2>
+          <div class="player-modal-meta" id="pmMeta"></div>
+        </div>
+      </div>
+      <div class="player-modal-body">
+        <div class="player-stat-grid" id="pmStats"></div>
+        <p id="pmBio" style="font-size:13px;color:var(--muted);margin:0 0 14px"></p>
+        <div id="pmHistoryWrap" class="hidden">
+          <strong style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--navy-dark);margin-bottom:8px">Catatan Laga &amp; Kontribusi</strong>
+          <div class="player-match-history" id="pmHistory"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="background:#f8fafc;border-top:1px solid var(--border)">
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-dark btn-sm" onclick="stepPlayerModal(-1)">‹ Sebelumnya</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="stepPlayerModal(1)">Berikutnya ›</button>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closePlayerModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer>
     <div class="container">
@@ -2028,9 +2370,9 @@
       const IS_LIVE_BACKEND = HAS_REMOTE_API || IS_GAS_ENV;
 
       const TABLES = {
-        pemain: ['Nama', 'Posisi', 'Nomor', 'Tanggal Lahir', 'Foto', 'Status'],
+        pemain: ['Nama', 'Posisi', 'Nomor', 'Main', 'Assist', 'Kebobolan', 'Clean Sheet', 'Kaki Terkuat', 'Bio', 'Foto', 'Status'],
         jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Logo Lawan', 'Kompetisi', 'Lokasi', 'Jersey', 'Maps', 'Status'],
-        hasil: ['Tanggal', 'Lawan', 'Logo Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi', 'Pencetak Gol', 'Catatan'],
+        hasil: ['Tanggal', 'Lawan', 'Logo Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi', 'Kiper', 'Pencetak Gol', 'Pemain Tampil', 'Catatan'],
         kas: ['Tanggal', 'Jenis', 'Keterangan', 'Nominal', 'Petugas'],
         jersey: ['Nama', 'Jenis', 'Warna', 'Foto', 'Keterangan'],
         galeri: ['Tanggal', 'Judul', 'Foto', 'Keterangan']
@@ -2038,18 +2380,18 @@
 
       const DEMO_DATA = {
         pemain: [
-          { ID: 'p1', Nama: 'Rizky Pratama', Posisi: 'Kiper', Nomor: '1', 'Tanggal Lahir': '1999-05-14', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=GK+%231', Status: 'Aktif' },
-          { ID: 'p2', Nama: 'Bagas Saputra', Posisi: 'Bek', Nomor: '4', 'Tanggal Lahir': '1998-08-21', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=DF+%234', Status: 'Aktif' },
-          { ID: 'p3', Nama: 'Dimas Ramadhan', Posisi: 'Gelandang', Nomor: '8', 'Tanggal Lahir': '2000-02-10', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=MF+%238', Status: 'Aktif' },
-          { ID: 'p4', Nama: 'Fajar Nugroho', Posisi: 'Penyerang', Nomor: '10', 'Tanggal Lahir': '1999-11-03', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=FW+%2310', Status: 'Aktif' }
+          { ID: 'p1', Nama: 'Rizky Pratama', Posisi: 'Kiper', Nomor: '1', Main: '5', Assist: '0', Kebobolan: '3', 'Clean Sheet': '1', 'Kaki Terkuat': 'Kanan', Bio: 'Penjaga gawang utama dengan refleks cepat.', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=GK+%231', Status: 'Aktif' },
+          { ID: 'p2', Nama: 'Bagas Saputra', Posisi: 'Bek', Nomor: '4', Main: '6', Assist: '1', Kebobolan: '0', 'Clean Sheet': '0', 'Kaki Terkuat': 'Kanan', Bio: 'Bek tangguh pengawal lini pertahanan.', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=DF+%234', Status: 'Aktif' },
+          { ID: 'p3', Nama: 'Dimas Ramadhan', Posisi: 'Gelandang', Nomor: '8', Main: '6', Assist: '4', Kebobolan: '0', 'Clean Sheet': '0', 'Kaki Terkuat': 'Keduanya', Bio: 'Pengatur tempo permainan di lini tengah.', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=MF+%238', Status: 'Aktif' },
+          { ID: 'p4', Nama: 'Fajar Nugroho', Posisi: 'Penyerang', Nomor: '10', Main: '6', Assist: '2', Kebobolan: '0', 'Clean Sheet': '0', 'Kaki Terkuat': 'Kiri', Bio: 'Ujung tombak andalan di kotak penalti.', Foto: 'https://placehold.co/400x300/101c2b/d8b66a?text=FW+%2310', Status: 'Aktif' }
         ],
         jadwal: [
           { ID: 'j1', Tanggal: '2026-12-20', Waktu: '15:30', Lawan: 'Garuda Muda FC', 'Logo Lawan': '', Kompetisi: 'Friendly Match', Lokasi: 'Stadion Mini Utama', Jersey: 'Home Kit (Navy & Emas)', Maps: '', Status: 'Terjadwal' },
           { ID: 'j2', Tanggal: '2026-12-27', Waktu: '08:00', Lawan: 'Persija Barat United', 'Logo Lawan': '', Kompetisi: 'Sparing Minggu', Lokasi: 'Lapangan Sintetis ABC', Jersey: 'Away Kit (Putih & Navy)', Maps: '', Status: 'Terjadwal' }
         ],
         hasil: [
-          { ID: 'h1', Tanggal: '2026-12-06', Lawan: 'Nusantara FC', 'Logo Lawan': '', 'Skor Klub': '3', 'Skor Lawan': '1', Kompetisi: 'Friendly Match', 'Pencetak Gol': 'Fajar (2), Dimas (1)', Catatan: 'Dominan di babak kedua' },
-          { ID: 'h2', Tanggal: '2026-11-29', Lawan: 'Rajawali SC', 'Logo Lawan': '', 'Skor Klub': '2', 'Skor Lawan': '2', Kompetisi: 'Sparing Minggu', 'Pencetak Gol': 'Bagas, Fajar', Catatan: 'Laga sengit hingga menit akhir' }
+          { ID: 'h1', Tanggal: '2026-12-06', Lawan: 'Nusantara FC', 'Logo Lawan': '', 'Skor Klub': '3', 'Skor Lawan': '1', Kompetisi: 'Friendly Match', Kiper: 'Rizky Pratama', 'Pencetak Gol': 'Fajar (2), Dimas (1)', 'Pemain Tampil': 'Rizky Pratama, Bagas Saputra, Dimas Ramadhan, Fajar Nugroho', Catatan: 'Dominan di babak kedua' },
+          { ID: 'h2', Tanggal: '2026-11-29', Lawan: 'Rajawali SC', 'Logo Lawan': '', 'Skor Klub': '2', 'Skor Lawan': '2', Kompetisi: 'Sparing Minggu', Kiper: 'Rizky Pratama', 'Pencetak Gol': 'Bagas (1), Fajar (1)', 'Pemain Tampil': 'Rizky Pratama, Bagas Saputra, Dimas Ramadhan, Fajar Nugroho', Catatan: 'Laga sengit hingga menit akhir' }
         ],
         kas: [
           { ID: 'k1', Tanggal: '2026-12-01', Jenis: 'Pemasukan', Keterangan: 'Iuran bulanan anggota', Nominal: '2500000', Petugas: 'Bendahara' },
@@ -2085,6 +2427,7 @@
       let currentHeroSlide = 0;
       let activeModalAlbumIdx = -1;
       let activeModalPhotoIdx = 0;
+      let activePlayerModalIdx = -1;
       const posterAssets = {
         bg: null,
         ourLogo: null,
@@ -2724,53 +3067,362 @@
         countdownTimer = setInterval(tick, 1000);
       }
 
+      function isGoalkeeper(playerObj) {
+        return String((playerObj && playerObj.Posisi) || '').trim().toLowerCase().indexOf('kiper') > -1;
+      }
+
+      function parsePlayerCountEntries(rawText) {
+        if (!rawText) return [];
+        return String(rawText)
+          .split(/[,;\r\n]+/)
+          .map(function (part) { return part.trim(); })
+          .filter(Boolean)
+          .map(function (item) {
+            const matchCount = item.match(/^(.*?)\s*(?:\((\d+)\)|x\s*(\d+)|\s+(\d+))$/i);
+            if (matchCount) {
+              return {
+                name: matchCount[1].trim(),
+                count: Number(matchCount[2] || matchCount[3] || matchCount[4]) || 0,
+                hasExplicit: true
+              };
+            }
+            return { name: item, count: 1, hasExplicit: false };
+          });
+      }
+
+      function parseGoalEntries(rawText) {
+        return parsePlayerCountEntries(rawText).map(function (item) {
+          return {
+            name: item.name,
+            goals: item.hasExplicit ? item.count : 1
+          };
+        });
+      }
+
+      function doesNameMatchPlayer(entryName, playerObj) {
+        const cleanEntry = String(entryName || '').trim().toLowerCase();
+        const fullName = String((playerObj && playerObj.Nama) || '').trim().toLowerCase();
+        if (!cleanEntry || !fullName) return false;
+        if (cleanEntry === fullName) return true;
+
+        const allPlayers = DATA.pemain || [];
+        const firstWordMatches = allPlayers.filter(function (p) {
+          const tokens = String(p.Nama || '').trim().toLowerCase().split(/\s+/);
+          return tokens[0] === cleanEntry;
+        });
+
+        if (firstWordMatches.length === 1 && firstWordMatches[0].Nama === playerObj.Nama) {
+          return true;
+        }
+        return false;
+      }
+
+      function computePlayerStats(playerObj) {
+        const results = (DATA.hasil || []).slice().sort(function (a, b) {
+          return String(b.Tanggal || '').localeCompare(String(a.Tanggal || ''));
+        });
+
+        const gkMode = isGoalkeeper(playerObj);
+        let lineupApps = 0;
+        let autoGoals = 0;
+        let autoConceded = 0;
+        let autoCleanSheets = 0;
+        const matchLogs = [];
+
+        results.forEach(function (r) {
+          const oppGoals = Number(r['Skor Lawan']) || 0;
+          const scorers = parseGoalEntries(r['Pencetak Gol']);
+          let goalsInMatch = 0;
+          scorers.forEach(function (sc) {
+            if (doesNameMatchPlayer(sc.name, playerObj)) {
+              goalsInMatch += sc.goals;
+            }
+          });
+
+          const lineupList = String(r['Pemain Tampil'] || '')
+            .split(/[,;\r\n]+/)
+            .map(function (n) { return n.trim(); })
+            .filter(Boolean);
+
+          const playedInLineup = lineupList.some(function (n) {
+            return doesNameMatchPlayer(n, playerObj);
+          });
+
+          let playedAsGk = false;
+          let concededInMatch = 0;
+          let cleanSheetInMatch = false;
+
+          if (gkMode) {
+            const gkEntries = parsePlayerCountEntries(r.Kiper);
+            const matchedGk = gkEntries.find(function (entry) {
+              return doesNameMatchPlayer(entry.name, playerObj);
+            });
+
+            if (matchedGk) {
+              playedAsGk = true;
+              if (matchedGk.hasExplicit) {
+                concededInMatch = matchedGk.count;
+              } else if (gkEntries.length === 1) {
+                concededInMatch = oppGoals;
+              } else {
+                concededInMatch = Math.round(oppGoals / gkEntries.length);
+              }
+              if (concededInMatch === 0) cleanSheetInMatch = true;
+            } else if (gkEntries.length === 0 && playedInLineup) {
+              playedAsGk = true;
+              concededInMatch = oppGoals;
+              if (oppGoals === 0) cleanSheetInMatch = true;
+            }
+          }
+
+          const appeared = playedInLineup || playedAsGk || goalsInMatch > 0;
+          if (appeared) {
+            lineupApps++;
+          }
+          autoGoals += goalsInMatch;
+          autoConceded += concededInMatch;
+          if (cleanSheetInMatch) autoCleanSheets++;
+
+          if (appeared) {
+            matchLogs.push({
+              tanggal: r.Tanggal,
+              lawan: r.Lawan || 'Lawan',
+              skor: (Number(r['Skor Klub']) || 0) + ' - ' + oppGoals,
+              goals: goalsInMatch,
+              conceded: concededInMatch,
+              cleanSheet: cleanSheetInMatch,
+              played: appeared
+            });
+          }
+        });
+
+        const baseApps = Number(playerObj.Main) || 0;
+        const totalApps = baseApps + lineupApps;
+        const assists = Number(playerObj.Assist) || 0;
+        const baseConceded = Number(playerObj.Kebobolan) || 0;
+        const totalConceded = baseConceded + autoConceded;
+        const baseCleanSheets = Number(playerObj['Clean Sheet']) || 0;
+        const totalCleanSheets = baseCleanSheets + autoCleanSheets;
+        const ratio = totalApps > 0 ? (autoGoals / totalApps).toFixed(2) : '0.00';
+        const concededRatio = totalApps > 0 ? (totalConceded / totalApps).toFixed(2) : '0.00';
+
+        return {
+          isGk: gkMode,
+          appearances: totalApps,
+          goals: autoGoals,
+          assists: assists,
+          conceded: totalConceded,
+          cleanSheets: totalCleanSheets,
+          ratio: ratio,
+          concededRatio: concededRatio,
+          matchLogs: matchLogs
+        };
+      }
+
       function renderPlayers() {
         const container = $('players');
         if (!container) return;
         clearEl(container);
 
         const all = DATA.pemain || [];
-        const list = currentSquadFilter === 'Semua'
-          ? all
-          : all.filter(function (p) {
-              return String(p.Posisi || '').toLowerCase().indexOf(currentSquadFilter.toLowerCase()) > -1;
-            });
+        const filteredWithIndex = [];
+        all.forEach(function (p, originalIdx) {
+          const matchesFilter = currentSquadFilter === 'Semua' ||
+            String(p.Posisi || '').toLowerCase().indexOf(currentSquadFilter.toLowerCase()) > -1;
+          if (matchesFilter) {
+            filteredWithIndex.push({ player: p, index: originalIdx });
+          }
+        });
 
-        if (!list.length) {
+        if (!filteredWithIndex.length) {
           container.appendChild(emptyNode('Data pemain untuk kategori ini belum tersedia.'));
           return;
         }
 
-        list.forEach(function (p) {
+        filteredWithIndex.forEach(function (item, displayIdx) {
+          const p = item.player;
+          const stats = computePlayerStats(p);
           const photoImg = imageNode(p.Foto, p.Nama, {
             width: '100%',
             height: '100%',
-            objectFit: 'cover'
+            objectFit: 'cover',
+            objectPosition: 'top center'
           });
+
           const photoWrap = el('div', { className: 'player-photo-wrap' }, [
             photoImg || el('span', {
-              style: { color: '#d8b66a', fontFamily: 'Oswald, sans-serif', fontSize: '34px', fontWeight: '700' },
+              style: { color: '#d8b66a', fontFamily: 'Oswald, sans-serif', fontSize: '38px', fontWeight: '700' },
               textContent: '#' + (p.Nomor || '0')
             }),
-            el('div', { className: 'player-number-badge', textContent: '#' + (p.Nomor || '-') })
+            el('div', { className: 'player-number-badge', textContent: '#' + (p.Nomor || '-') }),
+            el('div', { className: 'player-hover-cta' }, [
+              el('span', { textContent: 'Statistik & Profil' }),
+              el('span', { textContent: 'Detail →' })
+            ])
           ]);
 
           const statusLower = String(p.Status || 'Aktif').toLowerCase();
           const badgeClass = statusLower === 'aktif' ? 'tag badge-ok' : 'tag badge-warn';
 
-          const card = el('div', { className: 'card player-card' }, [
+          const statPills = [
+            el('span', { className: 'tag', textContent: p.Posisi || 'Pemain' }),
+            el('span', { className: badgeClass, textContent: p.Status || 'Aktif' })
+          ];
+
+          const miniStatsChildren = stats.isGk
+            ? [
+                el('span', { className: 'player-mini-pill', textContent: '👕 ' + stats.appearances + ' Main' }),
+                el('span', { className: 'player-mini-pill', textContent: '🧤 ' + stats.conceded + ' Kebobolan' }),
+                stats.cleanSheets > 0 ? el('span', { className: 'player-mini-pill', textContent: '🛡️ ' + stats.cleanSheets + ' Clean Sheet' }) : null
+              ]
+            : [
+                el('span', { className: 'player-mini-pill', textContent: '👕 ' + stats.appearances + ' Main' }),
+                el('span', { className: 'player-mini-pill', textContent: '⚽ ' + stats.goals + ' Gol' }),
+                stats.assists > 0 ? el('span', { className: 'player-mini-pill', textContent: '🎯 ' + stats.assists + ' Assist' }) : null
+              ];
+
+          const card = el('div', {
+            className: 'card player-card',
+            style: { animationDelay: Math.min(displayIdx * 0.05, 0.45) + 's' },
+            onClick: function () {
+              openPlayerModal(item.index);
+            }
+          }, [
             photoWrap,
             el('div', { className: 'player-body' }, [
-              el('span', { className: 'tag', textContent: p.Posisi || 'Pemain' }),
-              el('h3', { textContent: p.Nama || 'Tanpa Nama' }),
-              p['Tanggal Lahir'] ? el('p', { textContent: 'Lahir: ' + dateText(p['Tanggal Lahir']) }) : null,
-              el('div', { style: { marginTop: '8px' } }, [
-                el('span', { className: badgeClass, textContent: p.Status || 'Aktif' })
-              ])
+              el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } }, statPills),
+              el('h3', { style: { marginTop: '10px', marginBottom: '2px' }, textContent: p.Nama || 'Tanpa Nama' }),
+              el('div', { className: 'player-mini-stats' }, miniStatsChildren)
             ])
           ]);
           container.appendChild(card);
         });
+      }
+
+      function openPlayerModal(playerIdx) {
+        const all = DATA.pemain || [];
+        if (!all[playerIdx]) return;
+        activePlayerModalIdx = playerIdx;
+        updatePlayerModalView();
+        $('playerModal').classList.remove('hidden');
+      }
+
+      function stepPlayerModal(delta) {
+        const all = DATA.pemain || [];
+        if (all.length <= 1) return;
+        activePlayerModalIdx = (activePlayerModalIdx + delta + all.length) % all.length;
+        updatePlayerModalView();
+      }
+
+      function updatePlayerModalView() {
+        const all = DATA.pemain || [];
+        const p = all[activePlayerModalIdx];
+        if (!p) return;
+
+        const stats = computePlayerStats(p);
+        const numLabel = '#' + (p.Nomor || '-');
+
+        $('pmWatermark').textContent = numLabel;
+        $('pmName').textContent = p.Nama || 'Tanpa Nama';
+        $('pmPosition').textContent = p.Posisi || 'Pemain';
+
+        const statusLower = String(p.Status || 'Aktif').toLowerCase();
+        $('pmStatus').className = statusLower === 'aktif' ? 'tag badge-ok' : 'tag badge-warn';
+        $('pmStatus').textContent = p.Status || 'Aktif';
+
+        const portraitBox = $('pmPortrait');
+        clearEl(portraitBox);
+        const portraitImg = imageNode(p.Foto, p.Nama, {
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'top center'
+        });
+        portraitBox.appendChild(portraitImg || el('span', {
+          style: { color: '#d8b66a', fontFamily: 'Oswald, sans-serif', fontSize: '42px', fontWeight: '700' },
+          textContent: numLabel
+        }));
+
+        const metaWrap = $('pmMeta');
+        clearEl(metaWrap);
+        metaWrap.appendChild(el('span', { textContent: 'Nomor Punggung: ' + numLabel }));
+        if (p['Kaki Terkuat']) {
+          metaWrap.appendChild(el('span', { textContent: '• Kaki Terkuat: ' + p['Kaki Terkuat'] }));
+        }
+
+        const statsGrid = $('pmStats');
+        clearEl(statsGrid);
+        const statItems = stats.isGk
+          ? [
+              { label: 'Jumlah Main', val: String(stats.appearances) },
+              { label: 'Kebobolan', val: String(stats.conceded) },
+              { label: 'Clean Sheet', val: String(stats.cleanSheets) },
+              { label: 'Kebobolan / Laga', val: stats.concededRatio }
+            ]
+          : [
+              { label: 'Jumlah Main', val: String(stats.appearances) },
+              { label: 'Total Gol', val: String(stats.goals) },
+              { label: 'Assist', val: String(stats.assists) },
+              { label: 'Gol / Laga', val: stats.ratio }
+            ];
+
+        statItems.forEach(function (st) {
+          statsGrid.appendChild(el('div', { className: 'player-stat-box' }, [
+            el('strong', { textContent: st.val }),
+            el('span', { textContent: st.label })
+          ]));
+        });
+
+        const bioEl = $('pmBio');
+        if (p.Bio) {
+          bioEl.textContent = p.Bio;
+          bioEl.classList.remove('hidden');
+        } else {
+          bioEl.classList.add('hidden');
+        }
+
+        const histWrap = $('pmHistoryWrap');
+        const histBox = $('pmHistory');
+        clearEl(histBox);
+
+        if (stats.matchLogs.length) {
+          histWrap.classList.remove('hidden');
+          stats.matchLogs.forEach(function (log) {
+            let badgeText = '👕 Tampil (' + log.skor + ')';
+            let badgeStyle = 'tag';
+
+            if (stats.isGk) {
+              if (log.cleanSheet) {
+                badgeText = '🛡️ Clean Sheet (' + log.skor + ')';
+                badgeStyle = 'tag badge-ok';
+              } else {
+                badgeText = '🧤 Kebobolan ' + log.conceded + ' (' + log.skor + ')';
+                badgeStyle = 'tag badge-warn';
+              }
+            } else if (log.goals > 0) {
+              badgeText = '⚽ ' + log.goals + ' Gol (' + log.skor + ')';
+              badgeStyle = 'tag badge-ok';
+            }
+
+            histBox.appendChild(el('div', { className: 'player-match-row' }, [
+              el('div', null, [
+                el('strong', { style: { color: 'var(--navy-dark)' }, textContent: 'vs ' + log.lawan }),
+                el('span', { style: { color: 'var(--muted)', marginLeft: '8px', fontSize: '11.5px' }, textContent: dateText(log.tanggal) })
+              ]),
+              el('span', {
+                className: badgeStyle,
+                textContent: badgeText
+              })
+            ]));
+          });
+        } else {
+          histWrap.classList.add('hidden');
+        }
+      }
+
+      function closePlayerModal() {
+        $('playerModal').classList.add('hidden');
+        activePlayerModalIdx = -1;
       }
 
       function filterSquad(position, btn) {
@@ -3215,22 +3867,36 @@
         activeModalAlbumIdx = -1;
       }
 
+      function animateCounter(elNode, targetValue) {
+        if (!elNode) return;
+        const end = Math.max(0, Number(targetValue) || 0);
+        if (end === 0) {
+          elNode.textContent = '0';
+          return;
+        }
+        const duration = 650;
+        const startTime = performance.now();
+        function frame(now) {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          elNode.textContent = String(Math.round(eased * end));
+          if (progress < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
       function renderAllPublic() {
         const players = DATA.pemain || [];
         const results = DATA.hasil || [];
 
-        if ($('countPlayers')) $('countPlayers').textContent = players.length;
-        if ($('countMatches')) $('countMatches').textContent = results.length;
-        if ($('countWins')) {
-          $('countWins').textContent = results.filter(function (r) {
-            return (Number(r['Skor Klub']) || 0) > (Number(r['Skor Lawan']) || 0);
-          }).length;
-        }
-        if ($('countGoals')) {
-          $('countGoals').textContent = results.reduce(function (sum, r) {
-            return sum + (Number(r['Skor Klub']) || 0);
-          }, 0);
-        }
+        animateCounter($('countPlayers'), players.length);
+        animateCounter($('countMatches'), results.length);
+        animateCounter($('countWins'), results.filter(function (r) {
+          return (Number(r['Skor Klub']) || 0) > (Number(r['Skor Lawan']) || 0);
+        }).length);
+        animateCounter($('countGoals'), results.reduce(function (sum, r) {
+          return sum + (Number(r['Skor Klub']) || 0);
+        }, 0));
 
         applyClubIdentity();
         renderHeroSlides();
@@ -3430,6 +4096,7 @@
         (TABLES[key] || []).forEach(function (field) {
           container.appendChild(buildFieldControl(key, field, ''));
         });
+        if (key === 'pemain') syncPlayerRoleFormFields();
       }
 
       function editRecord(id) {
@@ -3445,14 +4112,33 @@
         (TABLES[key] || []).forEach(function (field) {
           container.appendChild(buildFieldControl(key, field, rec[field] || ''));
         });
+        if (key === 'pemain') syncPlayerRoleFormFields();
+      }
+
+      function syncPlayerRoleFormFields() {
+        const posSelect = document.querySelector('#formFields select[name="Posisi"]');
+        if (!posSelect) return;
+        const isGk = String(posSelect.value || '').toLowerCase() === 'kiper';
+
+        const assistGroup = document.querySelector('#formFields [data-field-name="Assist"]');
+        const concededGroup = document.querySelector('#formFields [data-field-name="Kebobolan"]');
+        const csGroup = document.querySelector('#formFields [data-field-name="Clean Sheet"]');
+
+        if (assistGroup) assistGroup.classList.toggle('hidden', isGk);
+        if (concededGroup) concededGroup.classList.toggle('hidden', !isGk);
+        if (csGroup) csGroup.classList.toggle('hidden', !isGk);
       }
 
       function buildFieldControl(tableKey, field, value) {
-        const group = el('div', { className: 'form-group' });
+        const group = el('div', { className: 'form-group', 'data-field-name': field });
         group.appendChild(el('label', { textContent: field }));
 
         if (field === 'Posisi' && tableKey === 'pemain') {
-          const sel = el('select', { name: field, className: 'form-control' }, [
+          const sel = el('select', {
+            name: field,
+            className: 'form-control',
+            onChange: syncPlayerRoleFormFields
+          }, [
             el('option', { value: 'Kiper', textContent: 'Kiper' }),
             el('option', { value: 'Bek', textContent: 'Bek' }),
             el('option', { value: 'Gelandang', textContent: 'Gelandang' }),
@@ -3518,26 +4204,170 @@
           return group;
         }
 
+        if (field === 'Kiper' && tableKey === 'hasil') {
+          const gkInput = el('input', {
+            type: 'text',
+            name: field,
+            className: 'form-control',
+            placeholder: 'Klik kiper di bawah, atau tulis Angga (2), Budi (3) jika bergantian',
+            value: value || ''
+          });
+          group.appendChild(gkInput);
+
+          const keepers = (DATA.pemain || []).filter(isGoalkeeper);
+          if (keepers.length) {
+            const chipWrap = el('div', { className: 'lineup-chip-wrap' });
+            function syncGkChips() {
+              const selectedNames = parsePlayerCountEntries(gkInput.value).map(function (item) {
+                return item.name.toLowerCase();
+              });
+              Array.prototype.forEach.call(chipWrap.children, function (chipBtn) {
+                const nm = chipBtn.dataset.playerName.toLowerCase();
+                chipBtn.classList.toggle('selected', selectedNames.indexOf(nm) > -1);
+              });
+            }
+
+            keepers.forEach(function (gk) {
+              const gkName = String(gk.Nama || '').trim();
+              if (!gkName) return;
+              const chip = el('button', {
+                type: 'button',
+                className: 'lineup-chip',
+                textContent: '🧤 #' + (gk.Nomor || '-') + ' ' + gkName,
+                onClick: function () {
+                  const entries = parsePlayerCountEntries(gkInput.value);
+                  const idx = entries.findIndex(function (e) {
+                    return e.name.toLowerCase() === gkName.toLowerCase();
+                  });
+                  if (idx > -1) {
+                    entries.splice(idx, 1);
+                  } else {
+                    entries.push({ name: gkName, count: 1, hasExplicit: false });
+                  }
+                  gkInput.value = entries.map(function (e) {
+                    return e.hasExplicit ? (e.name + ' (' + e.count + ')') : e.name;
+                  }).join(', ');
+                  syncGkChips();
+                }
+              });
+              chip.dataset.playerName = gkName;
+              chipWrap.appendChild(chip);
+            });
+
+            gkInput.addEventListener('input', syncGkChips);
+            syncGkChips();
+            group.appendChild(chipWrap);
+          }
+          return group;
+        }
+
         if (field === 'Pencetak Gol' && tableKey === 'hasil') {
           group.appendChild(el('input', {
             type: 'text',
             name: field,
             className: 'form-control',
-            placeholder: 'Contoh: Fajar (2), Dimas (1)',
+            placeholder: 'Contoh: Rizky (2), Jefri (1)',
             value: value || ''
           }));
           return group;
         }
 
-        if (field === 'Catatan' && tableKey === 'hasil') {
-          const ta = el('textarea', {
+        if (field === 'Nominal' || field === 'Nomor' || field === 'Skor Klub' || field === 'Skor Lawan' || field === 'Main' || field === 'Assist' || field === 'Kebobolan' || field === 'Clean Sheet') {
+          const isOptionalStat = field === 'Main' || field === 'Assist' || field === 'Kebobolan' || field === 'Clean Sheet';
+          group.appendChild(el('input', {
+            type: 'number',
             name: field,
             className: 'form-control',
-            rows: '2',
-            placeholder: 'Catatan singkat pertandingan (opsional)'
+            placeholder: isOptionalStat ? '0 (opsional)' : '',
+            value: value || ''
+          }));
+          return group;
+        }
+
+        if (field === 'Pemain Tampil' && tableKey === 'hasil') {
+          const lineupInput = el('input', {
+            type: 'text',
+            name: field,
+            className: 'form-control',
+            placeholder: 'Klik nama pemain yang hadir di bawah ini...',
+            value: value || ''
           });
-          ta.value = value || '';
-          group.appendChild(ta);
+          group.appendChild(lineupInput);
+
+          const allPlayers = DATA.pemain || [];
+          if (allPlayers.length) {
+            const chipWrap = el('div', { className: 'lineup-chip-wrap' });
+            function syncLineupChips() {
+              const selectedList = String(lineupInput.value || '')
+                .split(/[,;\r\n]+/)
+                .map(function (s) { return s.trim().toLowerCase(); })
+                .filter(Boolean);
+              Array.prototype.forEach.call(chipWrap.children, function (chipBtn) {
+                const nm = chipBtn.dataset.playerName.toLowerCase();
+                chipBtn.classList.toggle('selected', selectedList.indexOf(nm) > -1);
+              });
+            }
+
+            allPlayers.forEach(function (pl) {
+              const plName = String(pl.Nama || '').trim();
+              if (!plName) return;
+              const chip = el('button', {
+                type: 'button',
+                className: 'lineup-chip',
+                textContent: '#' + (pl.Nomor || '-') + ' ' + plName,
+                onClick: function () {
+                  const list = String(lineupInput.value || '')
+                    .split(/[,;\r\n]+/)
+                    .map(function (s) { return s.trim(); })
+                    .filter(Boolean);
+                  const idx = list.findIndex(function (n) {
+                    return n.toLowerCase() === plName.toLowerCase();
+                  });
+                  if (idx > -1) {
+                    list.splice(idx, 1);
+                  } else {
+                    list.push(plName);
+                  }
+                  lineupInput.value = list.join(', ');
+                  syncLineupChips();
+                }
+              });
+              chip.dataset.playerName = plName;
+              chipWrap.appendChild(chip);
+            });
+
+            const quickActions = el('div', { style: { display: 'flex', gap: '6px', marginTop: '6px' } }, [
+              el('button', {
+                type: 'button',
+                className: 'btn-xs',
+                style: { background: 'var(--gold-soft)', color: '#785310' },
+                textContent: 'Pilih Semua Pemain Aktif',
+                onClick: function () {
+                  lineupInput.value = allPlayers
+                    .filter(function (p) { return String(p.Status || 'Aktif').toLowerCase() === 'aktif'; })
+                    .map(function (p) { return String(p.Nama || '').trim(); })
+                    .filter(Boolean)
+                    .join(', ');
+                  syncLineupChips();
+                }
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn-xs',
+                style: { background: '#e2e8f0', color: '#0f172a' },
+                textContent: 'Kosongkan',
+                onClick: function () {
+                  lineupInput.value = '';
+                  syncLineupChips();
+                }
+              })
+            ]);
+
+            lineupInput.addEventListener('input', syncLineupChips);
+            syncLineupChips();
+            group.appendChild(chipWrap);
+            group.appendChild(quickActions);
+          }
           return group;
         }
 
@@ -3564,61 +4394,19 @@
           return group;
         }
 
-        if (field === 'Foto' || field === 'Logo Lawan') {
-          const isLogoLawan = field === 'Logo Lawan';
-          const inputId = (isLogoLawan ? 'field_logo_lawan_' : 'field_foto_') + tableKey;
-          const isAlbumGallery = tableKey === 'galeri' && !isLogoLawan;
-          const previewGrid = isAlbumGallery ? el('div', { className: 'album-preview-grid' }) : null;
-
-          const urlInput = isAlbumGallery
-            ? el('textarea', {
-                id: inputId,
-                name: field,
-                className: 'form-control',
-                rows: '3',
-                placeholder: 'Bisa berisi banyak URL foto (satu URL per baris) atau unggah banyak file di bawah',
-                value: value || '',
-                onInput: function () {
-                  renderAlbumPreviewGrid(urlInput, previewGrid);
-                }
-              })
-            : el('input', {
-                id: inputId,
-                type: 'text',
-                name: field,
-                className: 'form-control',
-                placeholder: isLogoLawan
-                  ? 'URL logo tim lawan atau unggah file PNG/JPG di bawah (opsional)'
-                  : 'URL gambar atau unggah dari HP/PC di bawah',
-                value: value || ''
-              });
-
-          if (isAlbumGallery) {
-            urlInput.value = value || '';
-          }
-
-          const fileInput = el('input', {
-            type: 'file',
-            accept: 'image/*',
-            style: { fontSize: '12px' }
-          });
-          if (isAlbumGallery) {
-            fileInput.setAttribute('multiple', 'multiple');
-          }
-          fileInput.addEventListener('change', function () {
-            handleImageUpload(this, inputId, isAlbumGallery, previewGrid);
-          });
-
-          group.appendChild(urlInput);
-          group.appendChild(el('div', { className: 'upload-row' }, [fileInput]));
-          if (previewGrid) {
-            group.appendChild(previewGrid);
-            renderAlbumPreviewGrid(urlInput, previewGrid);
-          }
+        if (field === 'Kaki Terkuat' && tableKey === 'pemain') {
+          const sel = el('select', { name: field, className: 'form-control' }, [
+            el('option', { value: '', textContent: '-- Pilih Kaki Terkuat --' }),
+            el('option', { value: 'Kanan', textContent: 'Kanan' }),
+            el('option', { value: 'Kiri', textContent: 'Kiri' }),
+            el('option', { value: 'Keduanya', textContent: 'Keduanya' })
+          ]);
+          if (value) sel.value = value;
+          group.appendChild(sel);
           return group;
         }
 
-        if (field === 'Tanggal' || field === 'Tanggal Lahir') {
+        if (field === 'Tanggal') {
           group.appendChild(el('input', {
             type: 'date',
             name: field,
@@ -3638,103 +4426,137 @@
           return group;
         }
 
-        if (field === 'Nominal' || field === 'Nomor' || field === 'Skor Klub' || field === 'Skor Lawan') {
-          group.appendChild(el('input', {
-            type: 'number',
-            name: field,
-            className: 'form-control',
-            value: value || ''
-          }));
-          return group;
-        }
-
-        if (field === 'Keterangan') {
+        if (field === 'Keterangan' || field === 'Bio' || field === 'Catatan') {
           const ta = el('textarea', {
             name: field,
             className: 'form-control',
-            rows: '3'
+            rows: '3',
+            placeholder: field === 'Bio' ? 'Catatan singkat karakter bermain (opsional)' : ''
           });
           ta.value = value || '';
           group.appendChild(ta);
           return group;
         }
 
-        group.appendChild(el('input', {
+        if (field === 'Foto' && tableKey === 'galeri') {
+          const albumTextarea = el('textarea', {
+            name: field,
+            id: 'fieldInput_Foto',
+            className: 'form-control',
+            rows: '3',
+            placeholder: 'Satu URL foto per baris, atau pilih banyak foto di bawah...'
+          });
+          albumTextarea.value = parsePhotoList(value).join('\n');
+
+          const previewGrid = el('div', { className: 'album-preview-grid' });
+
+          function renderAlbumThumbnails() {
+            clearEl(previewGrid);
+            const urls = parsePhotoList(albumTextarea.value);
+            urls.forEach(function (u, idx) {
+              const item = el('div', { className: 'album-thumb-item' }, [
+                el('img', { src: normalizeDriveImageUrl(u), alt: 'Foto ' + (idx + 1) }),
+                el('button', {
+                  type: 'button',
+                  className: 'album-thumb-del',
+                  textContent: '×',
+                  title: 'Hapus foto ini',
+                  onClick: function () {
+                    const next = parsePhotoList(albumTextarea.value);
+                    next.splice(idx, 1);
+                    albumTextarea.value = next.join('\n');
+                    renderAlbumThumbnails();
+                  }
+                })
+              ]);
+              previewGrid.appendChild(item);
+            });
+          }
+
+          albumTextarea.addEventListener('input', renderAlbumThumbnails);
+
+          const multiFile = el('input', {
+            type: 'file',
+            accept: 'image/*',
+            multiple: 'multiple',
+            style: { fontSize: '12px' },
+            onChange: async function () {
+              const files = Array.prototype.slice.call(this.files || []);
+              if (!files.length) return;
+              showToast('Mengunggah ' + files.length + ' foto ke Google Drive...');
+              let uploaded = 0;
+              for (let i = 0; i < files.length; i++) {
+                try {
+                  const res = await uploadSingleFileToServer(files[i]);
+                  if (res && res.url) {
+                    const current = parsePhotoList(albumTextarea.value);
+                    current.push(res.url);
+                    albumTextarea.value = current.join('\n');
+                    uploaded++;
+                    renderAlbumThumbnails();
+                  }
+                } catch (err) {
+                  showToast('Gagal mengunggah ' + files[i].name + ': ' + (err.message || err), true);
+                }
+              }
+              this.value = '';
+              if (uploaded > 0) {
+                showToast(uploaded + ' foto berhasil ditambahkan ke album.');
+              }
+            }
+          });
+
+          renderAlbumThumbnails();
+          group.appendChild(albumTextarea);
+          group.appendChild(el('div', { className: 'upload-row' }, [multiFile]));
+          group.appendChild(previewGrid);
+          return group;
+        }
+
+        if (field === 'Foto' || field === 'Logo Lawan') {
+          const safeId = 'fieldInput_' + field.replace(/\s+/g, '_');
+          const urlInput = el('input', {
+            type: 'text',
+            name: field,
+            id: safeId,
+            className: 'form-control',
+            placeholder: 'https://... atau unggah gambar di bawah',
+            value: value || ''
+          });
+          const fileInput = el('input', {
+            type: 'file',
+            accept: 'image/*',
+            style: { fontSize: '12px' },
+            onChange: function () {
+              handleImageUpload(this, safeId);
+            }
+          });
+          group.appendChild(urlInput);
+          group.appendChild(el('div', { className: 'upload-row' }, [fileInput]));
+          return group;
+        }
+
+        const isRequired = field === 'Nama' || field === 'Lawan' || field === 'Judul';
+        const inputProps = {
           type: 'text',
           name: field,
           className: 'form-control',
-          value: value || '',
-          required: 'required'
-        }));
+          value: value || ''
+        };
+        if (isRequired) inputProps.required = 'required';
+        group.appendChild(el('input', inputProps));
         return group;
-      }
-
-      function renderAlbumPreviewGrid(textareaEl, previewContainer) {
-        if (!textareaEl || !previewContainer) return;
-        clearEl(previewContainer);
-        const photos = parsePhotoList(textareaEl.value);
-        photos.forEach(function (url, idx) {
-          const thumbItem = el('div', { className: 'album-thumb-item' }, [
-            el('img', {
-              src: normalizeDriveImageUrl(url),
-              alt: 'Foto ' + (idx + 1)
-            }),
-            el('button', {
-              type: 'button',
-              className: 'album-thumb-del',
-              title: 'Hapus foto ini dari album',
-              textContent: '×',
-              onClick: function () {
-                const updated = parsePhotoList(textareaEl.value);
-                updated.splice(idx, 1);
-                textareaEl.value = updated.join('\n');
-                renderAlbumPreviewGrid(textareaEl, previewContainer);
-              }
-            })
-          ]);
-          previewContainer.appendChild(thumbItem);
-        });
-      }
-
-      async function saveForm(event) {
-        event.preventDefault();
-        const btn = $('btnSaveRecord');
-        btn.disabled = true;
-        btn.textContent = 'Menyimpan...';
-
-        const key = $('tableSelect').value;
-        const record = { ID: editingId };
-        const fd = new FormData(event.target);
-        fd.forEach(function (val, name) {
-          record[name] = val;
-        });
-
-        try {
-          await callServer('saveRecord', TOKEN, key, record);
-          DATA = await callServer('getAdminData', TOKEN);
-          renderAllPublic();
-          editingId = '';
-          renderAdminTable();
-          showToast('Data berhasil disimpan ke Google Sheets.');
-        } catch (err) {
-          showToast(err && err.message ? err.message : 'Gagal menyimpan data.', true);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Simpan Data';
-        }
       }
 
       async function handleDeleteClick(id) {
         if (pendingDeleteId !== id) {
           pendingDeleteId = id;
           renderAdminTable();
-          showToast('Klik tombol merah sekali lagi untuk mengonfirmasi penghapusan.');
           return;
         }
 
         pendingDeleteId = '';
         const key = $('tableSelect').value;
-
         try {
           await callServer('deleteRecord', TOKEN, key, id);
           DATA = await callServer('getAdminData', TOKEN);
@@ -3746,57 +4568,36 @@
         }
       }
 
-      async function handleImageUpload(fileInput, targetInputId, appendMultiple, previewGrid) {
-        const files = Array.prototype.slice.call(fileInput.files || []);
-        if (!files.length) return;
+      async function saveForm(event) {
+        event.preventDefault();
+        const btn = $('btnSaveRecord');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
 
-        const target = $(targetInputId);
-        if (!target) return;
-
-        const oldVal = target.value;
-        if (!appendMultiple) {
-          target.value = 'Mengunggah foto ke Google Drive...';
-        }
-        target.disabled = true;
+        const key = $('tableSelect').value;
+        const record = { ID: editingId };
+        const formData = new FormData(event.target);
+        formData.forEach(function (val, name) {
+          record[name] = val;
+        });
 
         try {
-          let uploadedCount = 0;
-          for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            if (file.size > 5 * 1024 * 1024) {
-              showToast('File "' + file.name + '" dilewati (maksimal 5 MB).', true);
-              continue;
-            }
-            showToast('Mengunggah foto ' + (i + 1) + ' dari ' + files.length + '...');
-            const base64 = await fileToBase64(file);
-            const res = await callServer('uploadImage', TOKEN, base64, file.name, file.type);
-
-            if (appendMultiple) {
-              const existing = parsePhotoList(target.value);
-              existing.push(res.url);
-              target.value = existing.join('\n');
-              if (previewGrid) renderAlbumPreviewGrid(target, previewGrid);
-            } else {
-              target.value = res.url;
-            }
-            uploadedCount++;
-          }
-
-          if (uploadedCount > 0) {
-            showToast(uploadedCount + ' foto berhasil diunggah ke Google Drive.');
-          } else if (!appendMultiple) {
-            target.value = oldVal;
-          }
+          await callServer('saveRecord', TOKEN, key, record);
+          DATA = await callServer('getAdminData', TOKEN);
+          editingId = '';
+          renderAllPublic();
+          renderAdminTable();
+          newRecord();
+          showToast('Data berhasil disimpan ke Google Sheets.');
         } catch (err) {
-          if (!appendMultiple) target.value = oldVal;
-          showToast(err && err.message ? err.message : 'Gagal mengunggah foto.', true);
+          showToast(err && err.message ? err.message : 'Gagal menyimpan data.', true);
         } finally {
-          target.disabled = false;
-          fileInput.value = '';
+          btn.disabled = false;
+          btn.textContent = 'Simpan Data';
         }
       }
 
-      function fileToBase64(file) {
+      function readFileAsBase64(file) {
         return new Promise(function (resolve, reject) {
           const reader = new FileReader();
           reader.onload = function () {
@@ -3811,46 +4612,105 @@
         });
       }
 
+      async function uploadSingleFileToServer(file) {
+        if (!file) throw new Error('File tidak valid.');
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error('Ukuran gambar maksimal 5 MB.');
+        }
+        const b64 = await readFileAsBase64(file);
+        return callServer('uploadImage', TOKEN, b64, file.name, file.type || 'image/png');
+      }
+
+      async function handleImageUpload(fileInput, targetInputId) {
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        showToast('Mengunggah gambar ke Google Drive...');
+        try {
+          const res = await uploadSingleFileToServer(file);
+          const target = $(targetInputId);
+          if (target && res && res.url) {
+            target.value = res.url;
+            target.dispatchEvent(new Event('input'));
+            showToast('Gambar berhasil diunggah.');
+          }
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal mengunggah gambar.', true);
+        } finally {
+          fileInput.value = '';
+        }
+      }
+
       function populateSettingsForm() {
-        const s = (DATA.pengaturan && DATA.pengaturan[0]) || {};
-        const slideConfig = parseHeroSlideConfig(s['Hero Slide'] || '');
-        if ($('setClubName')) $('setClubName').value = s['Nama Klub'] || 'BINA BERSAMA FC';
-        if ($('setClubDesc')) $('setClubDesc').value = s['Deskripsi'] || '';
-        if ($('setClubLogo')) $('setClubLogo').value = s['Logo'] || '';
-        if ($('setHeroFit')) $('setHeroFit').value = slideConfig.fit;
-        if ($('setHeroPosY')) $('setHeroPosY').value = String(slideConfig.posY);
-        if ($('setHeroSlides')) $('setHeroSlides').value = slideConfig.urls.join('\n');
-        if ($('setClubIg')) $('setClubIg').value = s['Instagram'] || '';
-        if ($('setClubContact')) $('setClubContact').value = s['Kontak'] || '';
+        const settings = (DATA.pengaturan && DATA.pengaturan[0]) || {};
+        if ($('setClubName')) $('setClubName').value = settings['Nama Klub'] || 'BINA BERSAMA FC';
+        if ($('setClubDesc')) $('setClubDesc').value = settings['Deskripsi'] || '';
+        if ($('setClubLogo')) $('setClubLogo').value = settings['Logo'] || '';
+        if ($('setClubIg')) $('setClubIg').value = settings['Instagram'] || '';
+        if ($('setClubContact')) $('setClubContact').value = settings['Kontak'] || '';
+
+        const slideCfg = parseHeroSlideConfig(settings['Hero Slide'] || '');
+        if ($('setHeroFit')) $('setHeroFit').value = slideCfg.fit;
+        if ($('setHeroPosY')) $('setHeroPosY').value = String(slideCfg.posY);
+        if ($('setHeroSlides')) $('setHeroSlides').value = slideCfg.urls.join('\n');
         refreshHeroSlidePreview();
       }
 
       function refreshHeroSlidePreview() {
+        const fitEl = $('setHeroFit');
+        const posYEl = $('setHeroPosY');
+        const posYValEl = $('setHeroPosYVal');
+        const posYControl = $('heroPosYControl');
+        const slidesTextarea = $('setHeroSlides');
         const previewGrid = $('heroSlidePreview');
-        const textareaEl = $('setHeroSlides');
-        if (!previewGrid || !textareaEl) return;
+        const deviceWrap = $('heroDevicePreviewWrap');
+        const deskBox = $('heroPreviewDesktop');
+        const mobBox = $('heroPreviewMobile');
 
-        const fitVal = $('setHeroFit') ? $('setHeroFit').value : 'cover';
-        const posYVal = $('setHeroPosY') ? Number($('setHeroPosY').value) : 20;
-        if ($('setHeroPosYVal')) $('setHeroPosYVal').textContent = posYVal + '%';
-        if ($('heroPosYControl')) {
-          $('heroPosYControl').style.opacity = fitVal === 'contain' ? '0.45' : '1';
-        }
+        if (!slidesTextarea || !previewGrid) return;
+
+        const fit = fitEl ? fitEl.value : 'cover';
+        const posY = posYEl ? Number(posYEl.value) : 20;
+
+        if (posYValEl) posYValEl.textContent = posY + '%';
+        if (posYControl) posYControl.classList.toggle('hidden', fit !== 'cover');
+
+        const urls = parsePhotoList(slidesTextarea.value).filter(function (line) {
+          return line.indexOf('CONFIG|') !== 0;
+        });
 
         clearEl(previewGrid);
-        const urls = parseHeroSlideConfig(textareaEl.value).urls;
+        urls.forEach(function (u, idx) {
+          const item = el('div', { className: 'album-thumb-item' }, [
+            el('img', { src: normalizeDriveImageUrl(u), alt: 'Slide ' + (idx + 1) }),
+            el('button', {
+              type: 'button',
+              className: 'album-thumb-del',
+              textContent: '×',
+              title: 'Hapus foto slide ini',
+              onClick: function () {
+                const next = parsePhotoList(slidesTextarea.value).filter(function (line) {
+                  return line.indexOf('CONFIG|') !== 0;
+                });
+                next.splice(idx, 1);
+                slidesTextarea.value = next.join('\n');
+                refreshHeroSlidePreview();
+              }
+            })
+          ]);
+          previewGrid.appendChild(item);
+        });
 
-        const deviceWrap = $('heroDevicePreviewWrap');
-        const desktopBox = $('heroPreviewDesktop');
-        const mobileBox = $('heroPreviewMobile');
-        if (deviceWrap && desktopBox && mobileBox) {
-          clearEl(desktopBox);
-          clearEl(mobileBox);
-          if (urls.length) {
+        if (deviceWrap && deskBox && mobBox) {
+          clearEl(deskBox);
+          clearEl(mobBox);
+          if (!urls.length) {
+            deviceWrap.classList.add('hidden');
+          } else {
             deviceWrap.classList.remove('hidden');
             const firstUrl = normalizeDriveImageUrl(urls[0]);
-            [desktopBox, mobileBox].forEach(function (box) {
-              if (fitVal === 'contain') {
+            [deskBox, mobBox].forEach(function (box) {
+              if (fit === 'contain') {
                 box.appendChild(el('img', {
                   src: firstUrl,
                   alt: '',
@@ -3866,84 +4726,79 @@
               }
               box.appendChild(el('img', {
                 src: firstUrl,
-                alt: 'Pratinjau Slide',
+                alt: 'Pratinjau',
                 style: {
                   position: 'relative',
                   zIndex: '1',
                   width: '100%',
                   height: '100%',
-                  objectFit: fitVal,
-                  objectPosition: fitVal === 'cover' ? ('center ' + posYVal + '%') : 'center center',
-                  display: 'block'
+                  objectFit: fit === 'contain' ? 'contain' : 'cover',
+                  objectPosition: fit === 'contain' ? 'center center' : ('center ' + posY + '%')
                 }
               }));
             });
-          } else {
-            deviceWrap.classList.add('hidden');
           }
         }
-
-        urls.forEach(function (url, idx) {
-          const thumbItem = el('div', { className: 'album-thumb-item' }, [
-            el('img', {
-              src: normalizeDriveImageUrl(url),
-              alt: 'Slide ' + (idx + 1),
-              style: {
-                objectFit: fitVal,
-                objectPosition: fitVal === 'cover' ? ('center ' + posYVal + '%') : 'center center'
-              }
-            }),
-            el('button', {
-              type: 'button',
-              className: 'album-thumb-del',
-              title: 'Hapus slide ini',
-              textContent: '×',
-              onClick: function () {
-                const updated = parseHeroSlideConfig(textareaEl.value).urls;
-                updated.splice(idx, 1);
-                textareaEl.value = updated.join('\n');
-                refreshHeroSlidePreview();
-              }
-            })
-          ]);
-          previewGrid.appendChild(thumbItem);
-        });
       }
 
       async function handleHeroSlideFilesUpload(fileInput) {
-        const previewGrid = $('heroSlidePreview');
-        await handleImageUpload(fileInput, 'setHeroSlides', true, previewGrid);
-        refreshHeroSlidePreview();
+        const files = Array.prototype.slice.call((fileInput && fileInput.files) || []);
+        if (!files.length) return;
+
+        showToast('Mengunggah ' + files.length + ' foto slide ke Google Drive...');
+        let uploaded = 0;
+        const slidesTextarea = $('setHeroSlides');
+
+        for (let i = 0; i < files.length; i++) {
+          try {
+            const res = await uploadSingleFileToServer(files[i]);
+            if (res && res.url && slidesTextarea) {
+              const current = parsePhotoList(slidesTextarea.value).filter(function (line) {
+                return line.indexOf('CONFIG|') !== 0;
+              });
+              current.push(res.url);
+              slidesTextarea.value = current.join('\n');
+              uploaded++;
+              refreshHeroSlidePreview();
+            }
+          } catch (err) {
+            showToast('Gagal mengunggah ' + files[i].name + ': ' + (err.message || err), true);
+          }
+        }
+
+        fileInput.value = '';
+        if (uploaded > 0) {
+          showToast(uploaded + ' foto slide berhasil diunggah. Klik Simpan Pengaturan.');
+        }
       }
 
       function importGalleryToHeroSlides() {
-        const textareaEl = $('setHeroSlides');
-        if (!textareaEl) return;
+        const galleryList = DATA.galeri || [];
+        const slidesTextarea = $('setHeroSlides');
+        if (!slidesTextarea) return;
 
-        const galleryPhotos = [];
-        (DATA.galeri || []).forEach(function (g) {
+        const existing = parsePhotoList(slidesTextarea.value).filter(function (line) {
+          return line.indexOf('CONFIG|') !== 0;
+        });
+
+        let added = 0;
+        galleryList.forEach(function (g) {
           parsePhotoList(g.Foto).forEach(function (u) {
-            galleryPhotos.push(u);
+            if (existing.indexOf(u) === -1) {
+              existing.push(u);
+              added++;
+            }
           });
         });
 
-        if (!galleryPhotos.length) {
-          showToast('Belum ada foto di galeri untuk ditambahkan.', true);
+        if (!added) {
+          showToast('Tidak ada foto baru di galeri untuk ditambahkan.', true);
           return;
         }
 
-        const existing = parseHeroSlideConfig(textareaEl.value).urls;
-        let added = 0;
-        galleryPhotos.forEach(function (u) {
-          if (existing.indexOf(u) === -1 && added < 6) {
-            existing.push(u);
-            added++;
-          }
-        });
-
-        textareaEl.value = existing.join('\n');
+        slidesTextarea.value = existing.join('\n');
         refreshHeroSlidePreview();
-        showToast(added > 0 ? (added + ' foto galeri ditambahkan ke slide beranda.') : 'Semua foto galeri sudah ada di daftar slide.');
+        showToast(added + ' foto galeri ditambahkan ke slide beranda.');
       }
 
       async function saveClubSettingsForm(event) {
@@ -3953,27 +4808,32 @@
           btn.disabled = true;
           btn.textContent = 'Menyimpan...';
         }
-        const rawUrls = parseHeroSlideConfig($('setHeroSlides') ? $('setHeroSlides').value : '').urls;
-        const fitVal = $('setHeroFit') ? $('setHeroFit').value : 'cover';
-        const posYVal = $('setHeroPosY') ? Number($('setHeroPosY').value) : 20;
-        const serializedSlides = rawUrls.length
-          ? ['CONFIG|fit=' + fitVal + '|posY=' + posYVal].concat(rawUrls).join('\n')
-          : '';
-
-        const payload = {
-          'Nama Klub': $('setClubName') ? $('setClubName').value : 'BINA BERSAMA FC',
-          'Deskripsi': $('setClubDesc') ? $('setClubDesc').value : '',
-          'Logo': $('setClubLogo') ? $('setClubLogo').value : '',
-          'Instagram': $('setClubIg') ? $('setClubIg').value : '',
-          'Kontak': $('setClubContact') ? $('setClubContact').value : '',
-          'Hero Slide': serializedSlides
-        };
 
         try {
-          await callServer('saveSettings', TOKEN, payload);
+          const fit = $('setHeroFit') ? $('setHeroFit').value : 'cover';
+          const posY = $('setHeroPosY') ? Number($('setHeroPosY').value) : 20;
+          const urls = parsePhotoList($('setHeroSlides') ? $('setHeroSlides').value : '').filter(function (line) {
+            return line.indexOf('CONFIG|') !== 0;
+          });
+
+          const heroSlidePayload = urls.length
+            ? (['CONFIG|fit=' + fit + '|posY=' + posY].concat(urls).join('\n'))
+            : '';
+
+          const record = {
+            'Nama Klub': $('setClubName') ? $('setClubName').value.trim() : 'BINA BERSAMA FC',
+            'Deskripsi': $('setClubDesc') ? $('setClubDesc').value.trim() : '',
+            'Logo': $('setClubLogo') ? $('setClubLogo').value.trim() : '',
+            'Instagram': $('setClubIg') ? $('setClubIg').value.trim() : '',
+            'Kontak': $('setClubContact') ? $('setClubContact').value.trim() : '',
+            'Hero Slide': heroSlidePayload
+          };
+
+          await callServer('saveSettings', TOKEN, record);
           DATA = await callServer('getAdminData', TOKEN);
           renderAllPublic();
-          showToast('Pengaturan identitas & slide beranda berhasil diperbarui.');
+          populateSettingsForm();
+          showToast('Pengaturan identitas & slide klub berhasil disimpan.');
         } catch (err) {
           showToast(err && err.message ? err.message : 'Gagal menyimpan pengaturan.', true);
         } finally {
@@ -3986,25 +4846,28 @@
 
       async function changePasswordForm(event) {
         event.preventDefault();
+        const oldPwd = $('oldPwd').value;
+        const newPwd = $('newPwd').value;
+
         try {
-          await callServer('changeAdminPassword', TOKEN, $('oldPwd').value, $('newPwd').value);
+          await callServer('changeAdminPassword', TOKEN, oldPwd, newPwd);
           $('oldPwd').value = '';
           $('newPwd').value = '';
           showToast('Password admin berhasil diperbarui.');
         } catch (err) {
-          showToast(err && err.message ? err.message : 'Gagal mengubah password.', true);
+          showToast(err && err.message ? err.message : 'Gagal memperbarui password.', true);
         }
       }
 
       /* POSTER MATCHDAY GENERATOR */
       function populatePosterPresets() {
-        const select = $('posterMatchPreset');
-        if (!select) return;
-        clearEl(select);
-        select.appendChild(el('option', { value: '', textContent: '-- Pilih Jadwal Pertandingan --' }));
+        const sel = $('posterMatchPreset');
+        if (!sel) return;
+        clearEl(sel);
+        sel.appendChild(el('option', { value: '', textContent: '-- Pilih Jadwal Pertandingan --' }));
 
         (DATA.jadwal || []).forEach(function (m, idx) {
-          select.appendChild(el('option', {
+          sel.appendChild(el('option', {
             value: String(idx),
             textContent: (m.Lawan || 'Lawan') + ' (' + dateText(m.Tanggal) + ')'
           }));
@@ -4012,143 +4875,83 @@
       }
 
       function applyMatchPreset() {
-        const idx = $('posterMatchPreset').value;
-        if (idx === '') return;
-        const m = (DATA.jadwal || [])[Number(idx)];
+        const idxStr = $('posterMatchPreset').value;
+        if (idxStr === '') return;
+        const m = (DATA.jadwal || [])[Number(idxStr)];
         if (!m) return;
 
         $('posterOpponent').value = m.Lawan || '';
         $('posterComp').value = m.Kompetisi || 'FRIENDLY MATCH';
         $('posterDate').value = m.Tanggal || '';
-        $('posterTime').value = /^\d{2}:\d{2}/.test(String(m.Waktu || '')) ? String(m.Waktu).slice(0, 5) : '';
+        $('posterTime').value = m.Waktu || '';
         $('posterLocation').value = m.Lokasi || '';
         generatePoster();
       }
 
-      function loadPosterAsset(inputEl, assetKey) {
-        const file = inputEl.files && inputEl.files[0];
+      function loadPosterAsset(fileInput, assetKey) {
+        const file = fileInput && fileInput.files && fileInput.files[0];
         if (!file) return;
 
         const reader = new FileReader();
-        reader.onload = function (ev) {
+        reader.onload = function () {
           const img = new Image();
           img.onload = function () {
             posterAssets[assetKey] = img;
             generatePoster();
-            showToast('Gambar poster berhasil dimuat.');
           };
-          img.onerror = function () {
-            showToast('Gagal memuat gambar yang dipilih.', true);
-          };
-          img.src = ev.target.result;
+          img.src = String(reader.result || '');
         };
         reader.readAsDataURL(file);
       }
 
       function clearPosterAsset(assetKey, fileInputId) {
         posterAssets[assetKey] = null;
-        const inp = $(fileInputId);
-        if (inp) inp.value = '';
+        if ($(fileInputId)) $(fileInputId).value = '';
         generatePoster();
       }
 
-      function drawShieldPlaceholder(ctx, cx, cy, size, teamName, isGold) {
-        const w = size * 0.86;
-        const h = size;
-        const x = cx - w / 2;
-        const y = cy - h / 2;
-
+      function drawShieldEmblem(ctx, cx, cy, size, teamName, primaryColor, accentColor) {
+        const half = size / 2;
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.55)';
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 8;
-
         ctx.beginPath();
-        ctx.moveTo(x, y + h * 0.14);
-        ctx.quadraticCurveTo(cx, y - h * 0.04, x + w, y + h * 0.14);
-        ctx.lineTo(x + w * 0.92, y + h * 0.66);
-        ctx.quadraticCurveTo(cx, y + h * 1.04, cx, y + h);
-        ctx.quadraticCurveTo(cx, y + h * 1.04, x + w * 0.08, y + h * 0.66);
+        ctx.moveTo(cx - half * 0.85, cy - half * 0.85);
+        ctx.lineTo(cx + half * 0.85, cy - half * 0.85);
+        ctx.lineTo(cx + half * 0.85, cy + half * 0.1);
+        ctx.quadraticCurveTo(cx + half * 0.8, cy + half * 0.72, cx, cy + half * 0.96);
+        ctx.quadraticCurveTo(cx - half * 0.8, cy + half * 0.72, cx - half * 0.85, cy + half * 0.1);
         ctx.closePath();
 
-        ctx.fillStyle = isGold ? '#101c2b' : '#1d4ed8';
+        ctx.fillStyle = primaryColor;
         ctx.fill();
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = isGold ? '#d8b66a' : '#facc15';
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = accentColor;
         ctx.stroke();
 
-        ctx.shadowColor = 'transparent';
         const initials = String(teamName || 'FC')
           .split(/\s+/)
           .filter(Boolean)
           .slice(0, 2)
-          .map(function (wPart) { return wPart.charAt(0).toUpperCase(); })
+          .map(function (w) { return w.charAt(0).toUpperCase(); })
           .join('') || 'FC';
 
         ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold ' + Math.round(size * 0.34) + 'px Oswald, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = 'bold ' + Math.round(size * 0.32) + 'px Oswald, Arial, sans-serif';
-        ctx.fillText(initials, cx, cy - 8);
-
-        ctx.fillStyle = isGold ? '#d8b66a' : '#fde047';
-        ctx.font = 'bold ' + Math.round(size * 0.11) + 'px "Plus Jakarta Sans", Arial, sans-serif';
-        const shortLabel = String(teamName || 'CLUB').toUpperCase().slice(0, 14);
-        ctx.fillText(shortLabel, cx, cy + size * 0.25);
+        ctx.fillText(initials, cx, cy + 4);
         ctx.restore();
       }
 
-      function drawCoverImage(ctx, img, targetW, targetH, offsetYPercent) {
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        if (!iw || !ih) return;
-
-        const scale = Math.max(targetW / iw, targetH / ih);
-        const drawW = iw * scale;
-        const drawH = ih * scale;
-        const dx = (targetW - drawW) / 2;
-        const maxShift = Math.abs(targetH - drawH) / 2 + targetH * 0.18;
-        const dy = (targetH - drawH) / 2 + ((offsetYPercent || 0) / 35) * maxShift;
-
-        ctx.drawImage(img, dx, dy, drawW, drawH);
-      }
-
-      function drawOutlinedText(ctx, text, x, y, font, fillColor, strokeColor, lineWidth) {
+      function drawContainedLogo(ctx, img, cx, cy, maxSize) {
+        if (!img || !img.width || !img.height) return;
+        const ratio = Math.min(maxSize / img.width, maxSize / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
         ctx.save();
-        ctx.font = font;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.miterLimit = 2;
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = lineWidth;
-        ctx.strokeText(text, x, y);
-        ctx.fillStyle = fillColor;
-        ctx.fillText(text, x, y);
-        ctx.restore();
-      }
-
-      function drawCornerAccents(ctx, w, h) {
-        ctx.save();
-        ctx.font = '900 44px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#0b1523';
-        ctx.lineWidth = 10;
-        ctx.fillStyle = '#ffffff';
-
-        const rows = ['> > > > >', '> > > >', '> > >', '>'];
-        rows.forEach(function (str, i) {
-          const yPos = 68 + i * 50;
-          ctx.strokeText(str, 46, yPos);
-          ctx.fillText(str, 46, yPos);
-        });
-
-        ctx.font = '900 48px "Plus Jakarta Sans", Arial, sans-serif';
-        for (let r = 0; r < 4; r++) {
-          const yPos = h - 220 + r * 54;
-          ctx.strokeText('X', w - 76, yPos);
-          ctx.fillText('X', w - 76, yPos);
-        }
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
         ctx.restore();
       }
 
@@ -4157,123 +4960,92 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
 
-        const ratioVal = $('posterRatio') ? $('posterRatio').value : '1080x1080';
-        const isPortrait = ratioVal === '1080x1350';
+        const ratioStr = $('posterRatio') ? $('posterRatio').value : '1080x1080';
+        const isPortrait = ratioStr === '1080x1350';
         const W = 1080;
         const H = isPortrait ? 1350 : 1080;
-
-        if (canvas.width !== W || canvas.height !== H) {
-          canvas.width = W;
-          canvas.height = H;
-        }
+        canvas.width = W;
+        canvas.height = H;
 
         const styleMode = $('posterStyle') ? $('posterStyle').value : 'photo';
-        const clubName = ($('posterClub').value || 'BINA BERSAMA FC').toUpperCase();
-        const oppName = ($('posterOpponent').value || 'PALAPA FC').toUpperCase();
-        const comp = ($('posterComp').value || 'FRIENDLY MATCH').toUpperCase();
-        const rawDate = $('posterDate').value;
-        const timeVal = $('posterTime').value;
-        const locVal = $('posterLocation').value || 'Lapangan Kopaja - Bojong';
-        const logoSide = $('posterLogoSide') ? $('posterLogoSide').value : 'opp-left';
         const overlayPct = $('posterOverlay') ? Number($('posterOverlay').value) : 10;
         const offsetYPct = $('posterOffsetY') ? Number($('posterOffsetY').value) : 0;
+        if ($('posterOverlayVal')) $('posterOverlayVal').textContent = overlayPct + '%';
+
+        const club = ($('posterClub') && $('posterClub').value.trim()) || 'BINA BERSAMA FC';
+        const opp = ($('posterOpponent') && $('posterOpponent').value.trim()) || 'TIM LAWAN';
+        const comp = ($('posterComp') && $('posterComp').value.trim()) || 'FRIENDLY MATCH';
+        const rawDate = $('posterDate') ? $('posterDate').value : '';
+        const dateStr = rawDate ? fullDateText(rawDate) : 'Minggu, 13 Desember 2026';
+        const timeVal = $('posterTime') ? $('posterTime').value : '';
+        const timeStr = timeVal ? ('Kick Off ' + timeVal.replace(':', '.') + ' WIB') : 'Kick Off 15.30 WIB';
+        const locStr = ($('posterLocation') && $('posterLocation').value.trim()) || 'Stadion Utama';
+        const logoSide = $('posterLogoSide') ? $('posterLogoSide').value : 'opp-left';
         const showAccents = $('posterAccents') ? $('posterAccents').checked : true;
 
-        if ($('posterOverlayVal')) {
-          $('posterOverlayVal').textContent = overlayPct + '%';
-        }
-
-        let longDate = 'Minggu, 13 Desember 2026';
-        if (rawDate) {
-          const dObj = new Date(rawDate + 'T00:00:00');
-          if (!isNaN(dObj.getTime())) {
-            longDate = dObj.toLocaleDateString('id-ID', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric'
-            });
-          }
-        }
-        const kickOffText = timeVal ? ('Kick Off ' + timeVal.replace(':', '.') + ' WIB') : 'Kick Off 15.30 WIB';
-
         if (styleMode === 'classic') {
-          ctx.fillStyle = '#101c2b';
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, '#0b1523');
+          grad.addColorStop(1, '#1e334d');
+          ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, H);
 
           ctx.fillStyle = '#d8b66a';
-          ctx.fillRect(0, 0, W, 18);
-          ctx.fillRect(0, H - 18, W, 18);
-
-          ctx.strokeStyle = 'rgba(216, 182, 106, 0.35)';
+          ctx.fillRect(0, 0, W, 16);
+          ctx.fillRect(0, H - 16, W, 16);
+          ctx.strokeStyle = 'rgba(216, 182, 106, 0.45)';
           ctx.lineWidth = 3;
           ctx.strokeRect(42, 42, W - 84, H - 84);
 
           ctx.textAlign = 'center';
           ctx.fillStyle = '#d8b66a';
-          ctx.font = 'bold 34px "Plus Jakarta Sans", Arial, sans-serif';
-          ctx.fillText(comp, W / 2, isPortrait ? 140 : 115);
+          ctx.font = 'bold 34px Oswald, Arial, sans-serif';
+          ctx.fillText(comp.toUpperCase(), W / 2, isPortrait ? 150 : 120);
 
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 84px Oswald, Arial, sans-serif';
-          ctx.fillText('MATCH DAY', W / 2, isPortrait ? 235 : 195);
-
-          const logoY = isPortrait ? 480 : 395;
-          const leftLogo = logoSide === 'opp-left' ? posterAssets.oppLogo : posterAssets.ourLogo;
-          const rightLogo = logoSide === 'opp-left' ? posterAssets.ourLogo : posterAssets.oppLogo;
-          const leftName = logoSide === 'opp-left' ? oppName : clubName;
-          const rightName = logoSide === 'opp-left' ? clubName : oppName;
-
-          if (leftLogo) {
-            ctx.drawImage(leftLogo, W * 0.28 - 115, logoY - 115, 230, 230);
-          } else {
-            drawShieldPlaceholder(ctx, W * 0.28, logoY, 220, leftName, logoSide !== 'opp-left');
-          }
-
-          if (rightLogo) {
-            ctx.drawImage(rightLogo, W * 0.72 - 115, logoY - 115, 230, 230);
-          } else {
-            drawShieldPlaceholder(ctx, W * 0.72, logoY, 220, rightName, logoSide === 'opp-left');
-          }
-
-          ctx.fillStyle = '#d8b66a';
           ctx.font = 'bold 78px Oswald, Arial, sans-serif';
-          ctx.fillText('VS', W / 2, logoY + 22);
+          ctx.fillText('MATCH DAY', W / 2, isPortrait ? 240 : 200);
 
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 42px Oswald, Arial, sans-serif';
-          ctx.fillText(leftName + '  VS  ' + rightName, W / 2, isPortrait ? 690 : 580);
-
-          const boxY = isPortrait ? 820 : 670;
-          ctx.fillStyle = 'rgba(255,255,255,0.06)';
-          ctx.fillRect(140, boxY, W - 280, 250);
+          ctx.font = 'bold 64px Oswald, Arial, sans-serif';
+          ctx.fillText(club.toUpperCase(), W / 2, isPortrait ? 430 : 350);
 
           ctx.fillStyle = '#d8b66a';
-          ctx.font = 'bold 36px "Plus Jakarta Sans", Arial, sans-serif';
-          ctx.fillText(longDate, W / 2, boxY + 72);
+          ctx.font = 'bold 76px Oswald, Arial, sans-serif';
+          ctx.fillText('VS', W / 2, isPortrait ? 565 : 465);
 
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 34px "Plus Jakarta Sans", Arial, sans-serif';
-          ctx.fillText(kickOffText, W / 2, boxY + 135);
+          ctx.font = 'bold 64px Oswald, Arial, sans-serif';
+          ctx.fillText(opp.toUpperCase(), W / 2, isPortrait ? 700 : 580);
 
-          ctx.fillStyle = '#cbd5e1';
-          ctx.font = '32px "Plus Jakarta Sans", Arial, sans-serif';
-          ctx.fillText(locVal, W / 2, boxY + 195);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.fillRect(140, isPortrait ? 820 : 670, W - 280, 230);
 
           ctx.fillStyle = '#d8b66a';
-          ctx.font = 'bold 26px "Plus Jakarta Sans", Arial, sans-serif';
-          ctx.fillText('ONE CLUB. ONE FAMILY.', W / 2, H - 70);
+          ctx.font = 'bold 36px Plus Jakarta Sans, Arial, sans-serif';
+          ctx.fillText(dateStr, W / 2, isPortrait ? 885 : 730);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 32px Plus Jakarta Sans, Arial, sans-serif';
+          ctx.fillText(timeStr, W / 2, isPortrait ? 945 : 785);
+          ctx.fillText(locStr, W / 2, isPortrait ? 1005 : 840);
           return;
         }
 
-        if (posterAssets.bg) {
-          drawCoverImage(ctx, posterAssets.bg, W, H, offsetYPct);
+        /* Gaya Foto Background + Logo */
+        if (posterAssets.bg && posterAssets.bg.width && posterAssets.bg.height) {
+          const img = posterAssets.bg;
+          const scale = Math.max(W / img.width, H / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const drawX = (W - drawW) / 2;
+          const drawY = ((H - drawH) / 2) + ((offsetYPct / 100) * H);
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
         } else {
-          const grad = ctx.createLinearGradient(0, 0, W, H);
-          grad.addColorStop(0, '#1e3a5f');
-          grad.addColorStop(0.55, '#101c2b');
-          grad.addColorStop(1, '#09111d');
-          ctx.fillStyle = grad;
+          const fallbackGrad = ctx.createLinearGradient(0, 0, 0, H);
+          fallbackGrad.addColorStop(0, '#1e3a5f');
+          fallbackGrad.addColorStop(0.55, '#13263e');
+          fallbackGrad.addColorStop(1, '#0b1523');
+          ctx.fillStyle = fallbackGrad;
           ctx.fillRect(0, 0, W, H);
         }
 
@@ -4282,117 +5054,178 @@
           ctx.fillRect(0, 0, W, H);
         }
 
-        const bottomGrad = ctx.createLinearGradient(0, H * 0.42, 0, H);
-        bottomGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        bottomGrad.addColorStop(1, 'rgba(0, 0, 0, 0.48)');
-        ctx.fillStyle = bottomGrad;
-        ctx.fillRect(0, H * 0.42, W, H * 0.58);
+        const bottomFade = ctx.createLinearGradient(0, H * 0.52, 0, H);
+        bottomFade.addColorStop(0, 'rgba(11, 21, 35, 0)');
+        bottomFade.addColorStop(1, 'rgba(11, 21, 35, 0.62)');
+        ctx.fillStyle = bottomFade;
+        ctx.fillRect(0, H * 0.52, W, H * 0.48);
 
         if (showAccents) {
-          drawCornerAccents(ctx, W, H);
+          ctx.save();
+          ctx.font = '900 44px Oswald, Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.lineJoin = 'round';
+          const rows = ['> > > > >', '> > > >', '> > >', '>'];
+          rows.forEach(function (txt, rIdx) {
+            const yPos = 72 + rIdx * 48;
+            ctx.lineWidth = 9;
+            ctx.strokeStyle = '#0b1523';
+            ctx.strokeText(txt, 36, yPos);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(txt, 36, yPos);
+          });
+
+          ctx.textAlign = 'center';
+          for (let xIdx = 0; xIdx < 4; xIdx++) {
+            const yPos = H - 235 + xIdx * 62;
+            ctx.lineWidth = 9;
+            ctx.strokeStyle = '#0b1523';
+            ctx.strokeText('X', W - 52, yPos);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('X', W - 52, yPos);
+          }
+          ctx.restore();
         }
 
-        const titleY = isPortrait ? H * 0.56 : H * 0.555;
-        const dateY = titleY + 76;
-        const timeY = dateY + 46;
-        const locY = timeY + 52;
-        const logosY = isPortrait ? H * 0.83 : H * 0.835;
+        const titleY = isPortrait ? 690 : 545;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.font = '900 84px Oswald, Arial, sans-serif';
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#000000';
+        ctx.strokeText(comp.toUpperCase(), W / 2, titleY);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(comp.toUpperCase(), W / 2, titleY);
+        ctx.restore();
 
-        drawOutlinedText(
-          ctx,
-          comp,
-          W / 2,
-          titleY,
-          '900 84px Oswald, Impact, Arial, sans-serif',
-          '#ffffff',
-          '#000000',
-          18
-        );
+        const boxY = titleY + 34;
+        const boxW = 640;
+        const boxH = 112;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect((W - boxW) / 2, boxY, boxW, boxH, 14);
+        } else {
+          ctx.rect((W - boxW) / 2, boxY, boxW, boxH);
+        }
+        ctx.fill();
+        ctx.restore();
 
-        drawOutlinedText(
-          ctx,
-          longDate,
-          W / 2,
-          dateY,
-          '800 38px "Plus Jakarta Sans", Arial, sans-serif',
-          '#ffffff',
-          '#000000',
-          10
-        );
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 34px Plus Jakarta Sans, Arial, sans-serif';
+        ctx.fillText(dateStr, W / 2, boxY + 46);
+        ctx.font = '800 33px Plus Jakarta Sans, Arial, sans-serif';
+        ctx.fillText(timeStr, W / 2, boxY + 92);
+        ctx.restore();
 
-        drawOutlinedText(
-          ctx,
-          kickOffText,
-          W / 2,
-          timeY,
-          '800 38px "Plus Jakarta Sans", Arial, sans-serif',
-          '#ffffff',
-          '#000000',
-          10
-        );
+        const locY = boxY + boxH + 46;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.font = '800 34px Plus Jakarta Sans, Arial, sans-serif';
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#000000';
+        ctx.strokeText('🏟️ ' + locStr, W / 2, locY);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('🏟️ ' + locStr, W / 2, locY);
+        ctx.restore();
 
-        drawOutlinedText(
-          ctx,
-          '🏟️ ' + locVal,
-          W / 2,
-          locY,
-          '800 36px "Plus Jakarta Sans", Arial, sans-serif',
-          '#ffffff',
-          '#000000',
-          10
-        );
-
-        const leftLogo = logoSide === 'opp-left' ? posterAssets.oppLogo : posterAssets.ourLogo;
-        const rightLogo = logoSide === 'opp-left' ? posterAssets.ourLogo : posterAssets.oppLogo;
-        const leftName = logoSide === 'opp-left' ? oppName : clubName;
-        const rightName = logoSide === 'opp-left' ? clubName : oppName;
+        const logoY = isPortrait ? 1135 : 915;
+        const leftX = 330;
+        const rightX = 750;
         const logoSize = 240;
 
-        if (leftLogo) {
-          ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.6)';
-          ctx.shadowBlur = 16;
-          ctx.drawImage(leftLogo, W * 0.31 - logoSize / 2, logosY - logoSize / 2, logoSize, logoSize);
-          ctx.restore();
+        const leftIsOur = logoSide === 'our-left';
+        const leftImg = leftIsOur ? posterAssets.ourLogo : posterAssets.oppLogo;
+        const rightImg = leftIsOur ? posterAssets.oppLogo : posterAssets.ourLogo;
+        const leftName = leftIsOur ? club : opp;
+        const rightName = leftIsOur ? opp : club;
+
+        if (leftImg) {
+          drawContainedLogo(ctx, leftImg, leftX, logoY, logoSize);
         } else {
-          drawShieldPlaceholder(ctx, W * 0.31, logosY, 225, leftName, logoSide !== 'opp-left');
+          drawShieldEmblem(ctx, leftX, logoY, 210, leftName, leftIsOur ? '#101c2b' : '#1d4ed8', '#d8b66a');
         }
 
-        if (rightLogo) {
-          ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.6)';
-          ctx.shadowBlur = 16;
-          ctx.drawImage(rightLogo, W * 0.69 - logoSize / 2, logosY - logoSize / 2, logoSize, logoSize);
-          ctx.restore();
+        if (rightImg) {
+          drawContainedLogo(ctx, rightImg, rightX, logoY, logoSize);
         } else {
-          drawShieldPlaceholder(ctx, W * 0.69, logosY, 225, rightName, logoSide === 'opp-left');
+          drawShieldEmblem(ctx, rightX, logoY, 210, rightName, leftIsOur ? '#1d4ed8' : '#101c2b', '#d8b66a');
         }
 
-        drawOutlinedText(
-          ctx,
-          'Vs',
-          W / 2,
-          logosY + 12,
-          '900 78px "Plus Jakarta Sans", Arial, sans-serif',
-          '#4a1d48',
-          '#ffffff',
-          16
-        );
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.font = '900 74px Oswald, Arial, sans-serif';
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText('Vs', W / 2, logoY + 6);
+        ctx.fillStyle = '#581c4f';
+        ctx.fillText('Vs', W / 2, logoY + 6);
+        ctx.restore();
       }
 
       function downloadPoster() {
         generatePoster();
         const canvas = $('posterCanvas');
         const link = document.createElement('a');
-        link.download = 'Matchday-' + ($('posterOpponent').value || 'Bina-Bersama-FC').replace(/\s+/g, '-') + '.png';
+        link.download = 'Matchday-' + (($('posterOpponent').value || 'Poster').replace(/\s+/g, '-')) + '.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
       }
 
-      /* Ekspos fungsi ke window untuk atribut event HTML */
+      /* INITIALIZATION */
+      async function loadInitialData() {
+        try {
+          DATA = await callServer('getPublicData');
+          if (TOKEN) {
+            const valid = await callServer('verifySession', TOKEN);
+            if (valid) {
+              DATA = await callServer('getAdminData', TOKEN);
+            } else {
+              TOKEN = '';
+              sessionStorage.removeItem('bb_admin_token');
+            }
+          }
+          renderAllPublic();
+          if (TOKEN) {
+            renderAdminTable();
+            populateSettingsForm();
+          }
+        } catch (err) {
+          $('nextMatchTeams').textContent = 'Gagal Memuat Database';
+          $('nextMatchMeta').textContent = err && err.message ? err.message : 'Periksa koneksi internet atau SPREADSHEET_ID.';
+          showToast(err && err.message ? err.message : 'Gagal terhubung ke server.', true);
+        }
+      }
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!$('galleryModal').classList.contains('hidden')) closeGalleryModal();
+          if (!$('playerModal').classList.contains('hidden')) closePlayerModal();
+        } else if (!$('galleryModal').classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') stepGalleryModal(-1);
+          if (e.key === 'ArrowRight') stepGalleryModal(1);
+        } else if (!$('playerModal').classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') stepPlayerModal(-1);
+          if (e.key === 'ArrowRight') stepPlayerModal(1);
+        }
+      });
+
+      /* Ekspos fungsi ke global window untuk handler atribut HTML */
       window.navigateTo = navigateTo;
       window.toggleMobileNav = toggleMobileNav;
       window.filterSquad = filterSquad;
+      window.openPlayerModal = openPlayerModal;
+      window.stepPlayerModal = stepPlayerModal;
+      window.closePlayerModal = closePlayerModal;
       window.openGalleryModal = openGalleryModal;
       window.stepGalleryModal = stepGalleryModal;
       window.closeGalleryModal = closeGalleryModal;
@@ -4405,11 +5238,10 @@
       window.newRecord = newRecord;
       window.editRecord = editRecord;
       window.saveForm = saveForm;
-      window.handleDeleteClick = handleDeleteClick;
       window.handleImageUpload = handleImageUpload;
-      window.refreshHeroSlidePreview = refreshHeroSlidePreview;
       window.handleHeroSlideFilesUpload = handleHeroSlideFilesUpload;
       window.importGalleryToHeroSlides = importGalleryToHeroSlides;
+      window.refreshHeroSlidePreview = refreshHeroSlidePreview;
       window.saveClubSettingsForm = saveClubSettingsForm;
       window.changePasswordForm = changePasswordForm;
       window.applyMatchPreset = applyMatchPreset;
@@ -4418,52 +5250,8 @@
       window.generatePoster = generatePoster;
       window.downloadPoster = downloadPoster;
 
-      /* Penangkap Error Global agar tidak blank tanpa pesan */
-      window.addEventListener('error', function (e) {
-        if ($('nextMatchTeams') && $('nextMatchTeams').textContent === 'Memuat jadwal...') {
-          $('nextMatchTeams').textContent = 'Terjadi Kesalahan Skrip';
-          $('nextMatchMeta').textContent = (e && e.message) || 'Gagal menjalankan skrip halaman.';
-        }
-      });
-
-      /* Bootstrap Aplikasi */
-      async function initApp() {
-        initNavigation();
-
-        try {
-          if (TOKEN) {
-            const valid = await callServer('verifySession', TOKEN);
-            if (!valid) {
-              TOKEN = '';
-              sessionStorage.removeItem('bb_admin_token');
-            }
-          }
-
-          DATA = TOKEN
-            ? await callServer('getAdminData', TOKEN)
-            : await callServer('getPublicData');
-
-          renderAllPublic();
-          updateAdminAuthUI();
-
-          if (TOKEN) {
-            renderAdminTable();
-            populateSettingsForm();
-          }
-        } catch (err) {
-          if ($('nextMatchTeams')) $('nextMatchTeams').textContent = 'Gagal Memuat Database';
-          if ($('nextMatchMeta')) {
-            $('nextMatchMeta').textContent = (err && err.message) || 'Periksa izin akses Web App Google Apps Script.';
-          }
-          showToast(err && err.message ? err.message : 'Gagal memuat data klub.', true);
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
+      initNavigation();
+      loadInitialData();
     })();
   </script>
 </body>
