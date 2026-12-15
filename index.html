@@ -1043,8 +1043,6 @@
         <a href="#tim" data-page="tim">Skuad</a>
         <a href="#jadwal" data-page="jadwal">Jadwal</a>
         <a href="#hasil" data-page="hasil">Hasil</a>
-        <a href="#latihan" data-page="latihan">Latihan</a>
-        <a href="#absensi" data-page="absensi">Absensi</a>
         <a href="#kas" data-page="kas">Kas</a>
         <a href="#jersey" data-page="jersey">Jersey</a>
         <a href="#galeri" data-page="galeri">Galeri</a>
@@ -1137,14 +1135,6 @@
                 <p>Pantau jadwal kick-off mendatang serta riwayat skor pertandingan klub.</p>
               </div>
               <span class="quick-nav-link">Buka Halaman Jadwal →</span>
-            </div>
-            <div class="card quick-nav-card" onclick="navigateTo('latihan')">
-              <div>
-                <span class="tag">Internal Tim</span>
-                <h3>Jadwal Latihan &amp; Absensi</h3>
-                <p>Agenda latihan rutin mingguan dan rekap kehadiran seluruh pemain.</p>
-              </div>
-              <span class="quick-nav-link">Buka Halaman Latihan →</span>
             </div>
             <div class="card quick-nav-card" onclick="navigateTo('kas')">
               <div>
@@ -1272,71 +1262,7 @@
       </section>
     </div>
 
-    <!-- HALAMAN 5: JADWAL LATIHAN -->
-    <div id="page-latihan" class="page-view">
-      <div class="page-banner">
-        <div class="container page-banner-inner">
-          <div>
-            <small>TRAINING PROGRAM</small>
-            <h1>Training Schedule</h1>
-            <p>Agenda latihan rutin dan sesi persiapan tim.</p>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
-        </div>
-      </div>
-      <section>
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <h2>Jadwal Latihan Bersama</h2>
-              <p>Pastikan hadir 15 menit sebelum sesi dimulai.</p>
-            </div>
-            <a href="#absensi" class="btn btn-dark btn-sm">Cek Rekap Absensi →</a>
-          </div>
-          <div class="grid" id="training"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- HALAMAN 6: REKAP ABSENSI -->
-    <div id="page-absensi" class="page-view">
-      <div class="page-banner">
-        <div class="container page-banner-inner">
-          <div>
-            <small>SQUAD DISCIPLINE</small>
-            <h1>Attendance</h1>
-            <p>Rekapitulasi kehadiran latihan dan kegiatan pemain.</p>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('home')">← Kembali ke Home</button>
-        </div>
-      </div>
-      <section>
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <h2>Catatan Kehadiran Pemain</h2>
-              <p>Data kehadiran terbaru yang dicatat oleh pengurus tim.</p>
-            </div>
-            <a href="#latihan" class="btn btn-dark btn-sm">Lihat Jadwal Latihan →</a>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Pemain</th>
-                  <th>Status</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody id="attendance"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- HALAMAN 7: KEUANGAN KLUB -->
+    <!-- HALAMAN 5: KEUANGAN KLUB -->
     <div id="page-kas" class="page-view">
       <div class="page-banner">
         <div class="container page-banner-inner">
@@ -1489,8 +1415,6 @@
                     <option value="pemain">Pemain (Skuad)</option>
                     <option value="jadwal">Jadwal Pertandingan</option>
                     <option value="hasil">Hasil Pertandingan</option>
-                    <option value="latihan">Jadwal Latihan</option>
-                    <option value="absensi">Absensi Pemain</option>
                     <option value="kas">Keuangan / Kas</option>
                     <option value="jersey">Koleksi Jersey</option>
                     <option value="galeri">Galeri Foto</option>
@@ -1775,8 +1699,6 @@
         pemain: ['Nama', 'Posisi', 'Nomor', 'Tanggal Lahir', 'Foto', 'Status'],
         jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Kompetisi', 'Lokasi', 'Status'],
         hasil: ['Tanggal', 'Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi'],
-        latihan: ['Tanggal', 'Waktu', 'Lokasi', 'Keterangan'],
-        absensi: ['Tanggal', 'Nama Pemain', 'Status', 'Keterangan'],
         kas: ['Tanggal', 'Jenis', 'Keterangan', 'Nominal', 'Petugas'],
         jersey: ['Nama', 'Jenis', 'Warna', 'Foto', 'Keterangan'],
         galeri: ['Tanggal', 'Judul', 'Foto', 'Keterangan']
@@ -1796,13 +1718,6 @@
         hasil: [
           { ID: 'h1', Tanggal: '2026-12-06', Lawan: 'Nusantara FC', 'Skor Klub': '3', 'Skor Lawan': '1', Kompetisi: 'Liga Komunitas' },
           { ID: 'h2', Tanggal: '2026-11-29', Lawan: 'Rajawali SC', 'Skor Klub': '2', 'Skor Lawan': '2', Kompetisi: 'Friendly Match' }
-        ],
-        latihan: [
-          { ID: 'l1', Tanggal: '2026-12-11', Waktu: '19:00', Lokasi: 'Lapangan B Senayan', Keterangan: 'Latihan taktikal & transisi bertahan' }
-        ],
-        absensi: [
-          { ID: 'a1', Tanggal: '2026-12-04', 'Nama Pemain': 'Rizky Pratama', Status: 'Hadir', Keterangan: 'Tepat waktu' },
-          { ID: 'a2', Tanggal: '2026-12-04', 'Nama Pemain': 'Bagas Saputra', Status: 'Hadir', Keterangan: 'Tepat waktu' }
         ],
         kas: [
           { ID: 'k1', Tanggal: '2026-12-01', Jenis: 'Pemasukan', Keterangan: 'Iuran bulanan anggota', Nominal: '2500000', Petugas: 'Bendahara' },
@@ -2531,57 +2446,6 @@
         });
       }
 
-      function renderTraining() {
-        const container = $('training');
-        if (!container) return;
-        clearEl(container);
-
-        const list = DATA.latihan || [];
-        if (!list.length) {
-          container.appendChild(emptyNode('Belum ada jadwal latihan terdaftar.'));
-          return;
-        }
-
-        list.forEach(function (t) {
-          container.appendChild(el('div', { className: 'card' }, [
-            el('span', { className: 'tag', textContent: 'Sesi Latihan' }),
-            el('h3', { textContent: dateText(t.Tanggal) }),
-            el('p', { textContent: 'Waktu: ' + (t.Waktu || '-') + ' WIB' }),
-            el('p', { textContent: 'Lokasi: ' + (t.Lokasi || '-') }),
-            t.Keterangan ? el('p', { style: { marginTop: '8px', color: '#0f172a' }, textContent: t.Keterangan }) : null
-          ]));
-        });
-      }
-
-      function renderAttendance() {
-        const tbody = $('attendance');
-        if (!tbody) return;
-        clearEl(tbody);
-
-        const list = DATA.absensi || [];
-        if (!list.length) {
-          tbody.appendChild(el('tr', null, [
-            el('td', { colspan: '4', style: { textAlign: 'center', color: '#64748b', padding: '24px' }, textContent: 'Belum ada data absensi pemain.' })
-          ]));
-          return;
-        }
-
-        list.forEach(function (a) {
-          const st = String(a.Status || '').toLowerCase();
-          let badge = 'tag';
-          if (st === 'hadir') badge = 'tag badge-ok';
-          else if (st === 'izin' || st === 'sakit') badge = 'tag badge-warn';
-          else if (st === 'alpa') badge = 'tag badge-danger';
-
-          tbody.appendChild(el('tr', null, [
-            el('td', { textContent: dateText(a.Tanggal) }),
-            el('td', { style: { fontWeight: '700' }, textContent: a['Nama Pemain'] || '-' }),
-            el('td', null, [el('span', { className: badge, textContent: a.Status || '-' })]),
-            el('td', { textContent: a.Keterangan || '-' })
-          ]));
-        });
-      }
-
       function renderFinance() {
         const summary = DATA.kasSummary || { income: 0, expense: 0, balance: 0 };
         if ($('income')) $('income').textContent = rupiah(summary.income);
@@ -2762,8 +2626,6 @@
         renderPlayers();
         renderMatches();
         renderResults();
-        renderTraining();
-        renderAttendance();
         renderFinance();
         renderJerseys();
         renderGallery();
@@ -3006,18 +2868,6 @@
             el('option', { value: 'Terjadwal', textContent: 'Terjadwal' }),
             el('option', { value: 'Selesai', textContent: 'Selesai' }),
             el('option', { value: 'Ditunda', textContent: 'Ditunda' })
-          ]);
-          if (value) sel.value = value;
-          group.appendChild(sel);
-          return group;
-        }
-
-        if (field === 'Status' && tableKey === 'absensi') {
-          const sel = el('select', { name: field, className: 'form-control' }, [
-            el('option', { value: 'Hadir', textContent: 'Hadir' }),
-            el('option', { value: 'Izin', textContent: 'Izin' }),
-            el('option', { value: 'Sakit', textContent: 'Sakit' }),
-            el('option', { value: 'Alpa', textContent: 'Alpa' })
           ]);
           if (value) sel.value = value;
           group.appendChild(sel);
