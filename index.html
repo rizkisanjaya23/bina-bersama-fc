@@ -2226,8 +2226,8 @@
                         <input id="posterClub" class="form-control" value="BINA BERSAMA FC" oninput="generatePoster()">
                       </div>
                       <div class="form-group">
-                        <label>Nama Klub Lawan</label>
-                        <input id="posterOpponent" class="form-control" placeholder="Contoh: PALAPA FC" oninput="generatePoster()">
+                        <label>Nama Klub Lawan (Pisah &amp; untuk Trofeo)</label>
+                        <input id="posterOpponent" class="form-control" placeholder="Contoh: PALAPA FC atau PALAPA FC &amp; ABAS FC" oninput="onPosterOpponentInput()">
                       </div>
                     </div>
 
@@ -2238,9 +2238,17 @@
                         <button type="button" class="btn-xs" style="background:#e2e8f0;color:#0f172a;margin-top:6px" onclick="clearPosterAsset('ourLogo', 'posterOurLogoFile')">Reset Logo</button>
                       </div>
                       <div class="form-group" style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border)">
-                        <label>Upload Logo Klub Lawan</label>
+                        <label>Upload Logo Lawan 1</label>
                         <input type="file" id="posterOppLogoFile" accept="image/*" onchange="loadPosterAsset(this, 'oppLogo')" style="font-size:11.5px;width:100%">
                         <button type="button" class="btn-xs" style="background:#e2e8f0;color:#0f172a;margin-top:6px" onclick="clearPosterAsset('oppLogo', 'posterOppLogoFile')">Reset Logo</button>
+                      </div>
+                    </div>
+
+                    <div id="posterOppLogo2Wrap" class="form-group hidden" style="background:#fbf4e4;padding:10px;border-radius:8px;border:1px solid rgba(216, 182, 106, 0.55)">
+                      <label>Upload Logo Lawan 2 (Mode Trofeo 3 Tim)</label>
+                      <div class="upload-row" style="margin-top:4px">
+                        <input type="file" id="posterOppLogo2File" accept="image/*" onchange="loadPosterAsset(this, 'oppLogo2')" style="font-size:11.5px;flex:1">
+                        <button type="button" class="btn-xs" style="background:#e2e8f0;color:#0f172a" onclick="clearPosterAsset('oppLogo2', 'posterOppLogo2File')">Reset Logo 2</button>
                       </div>
                     </div>
 
@@ -2365,6 +2373,10 @@
       /* Tempel URL Web App Google Apps Script (.../exec) Anda di sini untuk deployment GitHub / Vercel */
       const API_URL = 'https://script.google.com/macros/s/AKfycbwjOXHjEDsu7PNX-3dgkcahBjOb-oTqLzigLNnfz1qgY5QdAkaVndv05ZKnPUMDN59RqA/exec';
 
+      function $(id) {
+        return document.getElementById(id);
+      }
+
       const HAS_REMOTE_API = Boolean(API_URL && API_URL.trim().indexOf('http') === 0);
       const IS_GAS_ENV = typeof google !== 'undefined' && google.script && google.script.run;
       const IS_LIVE_BACKEND = HAS_REMOTE_API || IS_GAS_ENV;
@@ -2431,12 +2443,9 @@
       const posterAssets = {
         bg: null,
         ourLogo: null,
-        oppLogo: null
+        oppLogo: null,
+        oppLogo2: null
       };
-
-      function $(id) {
-        return document.getElementById(id);
-      }
 
       /* Pembangun Elemen DOM Aman (Tanpa innerHTML mentah di dalam script) */
       function el(tag, props, children) {
@@ -2674,18 +2683,52 @@
         return str;
       }
 
-      function resolveOpponentLogo(record) {
-        if (record && record['Logo Lawan']) {
-          return normalizeDriveImageUrl(record['Logo Lawan']);
-        }
-        const oppLower = String((record && record.Lawan) || '').trim().toLowerCase();
+      function parseOpponentsList(rawLawan) {
+        if (!rawLawan) return [];
+        return String(rawLawan)
+          .split(/\s*(?:&|\bdan\b|,|\/|\+)\s*/i)
+          .map(function (item) { return item.trim(); })
+          .filter(Boolean);
+      }
+
+      function resolveOpponentLogoByName(oppName) {
+        const oppLower = String(oppName || '').trim().toLowerCase();
         if (!oppLower) return '';
 
         const allMatches = (DATA.jadwal || []).concat(DATA.hasil || []);
-        const found = allMatches.find(function (item) {
-          return String(item.Lawan || '').trim().toLowerCase() === oppLower && item['Logo Lawan'];
+        for (let i = 0; i < allMatches.length; i++) {
+          const item = allMatches[i];
+          const logos = parsePhotoList(item['Logo Lawan']);
+          if (!logos.length) continue;
+
+          const names = parseOpponentsList(item.Lawan);
+          if (names.length <= 1 && String(item.Lawan || '').trim().toLowerCase() === oppLower) {
+            return normalizeDriveImageUrl(logos[0]);
+          }
+          const idx = names.findIndex(function (n) { return n.toLowerCase() === oppLower; });
+          if (idx > -1 && logos[idx]) {
+            return normalizeDriveImageUrl(logos[idx]);
+          }
+        }
+        return '';
+      }
+
+      function resolveOpponentLogosList(record) {
+        const names = parseOpponentsList((record && record.Lawan) || '');
+        const explicitLogos = parsePhotoList((record && record['Logo Lawan']) || '');
+        if (!names.length) return [];
+
+        return names.map(function (name, idx) {
+          const logo = explicitLogos[idx]
+            ? normalizeDriveImageUrl(explicitLogos[idx])
+            : resolveOpponentLogoByName(name);
+          return { name: name, logo: logo };
         });
-        return found ? normalizeDriveImageUrl(found['Logo Lawan']) : '';
+      }
+
+      function resolveOpponentLogo(record) {
+        const list = resolveOpponentLogosList(record);
+        return list.length ? list[0].logo : '';
       }
 
       function createTeamLogoBadge(logoUrl, teamName) {
@@ -3469,43 +3512,78 @@
         if ($('completedMatchCount')) $('completedMatchCount').textContent = completed.length + ' Laga';
 
         function findLinkedScore(matchObj) {
-          const oppLower = String(matchObj.Lawan || '').trim().toLowerCase();
+          const oppNames = parseOpponentsList(matchObj.Lawan);
           const tgl = String(matchObj.Tanggal || '').trim();
-          const found = resultsList.find(function (r) {
-            const rOpp = String(r.Lawan || '').trim().toLowerCase();
-            const rTgl = String(r.Tanggal || '').trim();
-            return (tgl && rTgl === tgl && rOpp === oppLower) || (oppLower && rOpp === oppLower);
+          if (!oppNames.length) return '';
+
+          if (oppNames.length === 1) {
+            const oppLower = oppNames[0].toLowerCase();
+            const found = resultsList.find(function (r) {
+              const rOpp = String(r.Lawan || '').trim().toLowerCase();
+              const rTgl = String(r.Tanggal || '').trim();
+              return (tgl && rTgl === tgl && rOpp === oppLower) || (oppLower && rOpp === oppLower);
+            });
+            if (!found) return '';
+            return (Number(found['Skor Klub']) || 0) + ' - ' + (Number(found['Skor Lawan']) || 0);
+          }
+
+          const scoreParts = [];
+          oppNames.forEach(function (oppName) {
+            const oppLower = oppName.toLowerCase();
+            const found = resultsList.find(function (r) {
+              const rOpp = String(r.Lawan || '').trim().toLowerCase();
+              const rTgl = String(r.Tanggal || '').trim();
+              return (tgl && rTgl === tgl && rOpp === oppLower) || (oppLower && rOpp === oppLower);
+            });
+            if (found) {
+              scoreParts.push('vs ' + oppName + ' (' + (Number(found['Skor Klub']) || 0) + '-' + (Number(found['Skor Lawan']) || 0) + ')');
+            }
           });
-          if (!found) return '';
-          return (Number(found['Skor Klub']) || 0) + ' - ' + (Number(found['Skor Lawan']) || 0);
+          return scoreParts.join(', ');
         }
 
         function createFixtureCard(m, isDone) {
           const mapsUrl = buildMapsUrl(m.Maps, m.Lokasi);
           const linkedScore = isDone ? findLinkedScore(m) : '';
-          const oppLogoUrl = resolveOpponentLogo(m);
+          const opponentsList = resolveOpponentLogosList(m);
+          const isTrofeo = opponentsList.length > 1 || String(m.Kompetisi || '').toLowerCase().indexOf('trofeo') > -1;
           const statusText = m.Status || 'Terjadwal';
           const statusClass = isDone
             ? 'tag badge-ok'
             : (statusText.toLowerCase() === 'ditunda' ? 'tag badge-danger' : 'tag badge-warn');
 
+          const teamLines = [
+            el('div', { className: 'fixture-team-line' }, [
+              createTeamLogoBadge(clubLogo, clubName),
+              el('span', { textContent: clubName })
+            ]),
+            el('div', { className: 'fixture-vs-divider', textContent: 'VS' })
+          ];
+
+          if (opponentsList.length) {
+            opponentsList.forEach(function (oppItem) {
+              teamLines.push(el('div', { className: 'fixture-team-line' }, [
+                createTeamLogoBadge(oppItem.logo, oppItem.name),
+                el('span', { textContent: oppItem.name })
+              ]));
+            });
+          } else {
+            teamLines.push(el('div', { className: 'fixture-team-line' }, [
+              createTeamLogoBadge('', m.Lawan || 'Lawan'),
+              el('span', { textContent: m.Lawan || '-' })
+            ]));
+          }
+
           return el('div', { className: 'card fixture-card' + (isDone ? ' is-done' : '') }, [
             el('div', null, [
               el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
-                el('span', { className: 'tag', textContent: m.Kompetisi || 'Friendly Match' }),
-                el('span', { className: statusClass, textContent: linkedScore ? ('Selesai • Skor ' + linkedScore) : statusText })
-              ]),
-              el('div', { className: 'fixture-teams-box' }, [
-                el('div', { className: 'fixture-team-line' }, [
-                  createTeamLogoBadge(clubLogo, clubName),
-                  el('span', { textContent: clubName })
+                el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } }, [
+                  el('span', { className: 'tag', textContent: m.Kompetisi || 'Friendly Match' }),
+                  isTrofeo ? el('span', { className: 'tag', style: { background: '#e0f2fe', color: '#0369a1' }, textContent: 'Trofeo 3 Tim' }) : null
                 ]),
-                el('div', { className: 'fixture-vs-divider', textContent: 'VS' }),
-                el('div', { className: 'fixture-team-line' }, [
-                  createTeamLogoBadge(oppLogoUrl, m.Lawan || 'Lawan'),
-                  el('span', { textContent: m.Lawan || '-' })
-                ])
+                el('span', { className: statusClass, textContent: linkedScore ? ('Selesai • ' + (opponentsList.length > 1 ? linkedScore : ('Skor ' + linkedScore))) : statusText })
               ]),
+              el('div', { className: 'fixture-teams-box' }, teamLines),
               m.Jersey ? el('div', { className: 'jersey-pill', textContent: '👕 Jersey: ' + m.Jersey }) : null
             ]),
             el('div', { className: 'fixture-meta-list' }, [
@@ -4449,12 +4527,10 @@
           albumTextarea.value = parsePhotoList(value).join('\n');
 
           const previewGrid = el('div', { className: 'album-preview-grid' });
-
-          function renderAlbumThumbnails() {
+          function renderAlbumThumbs() {
             clearEl(previewGrid);
-            const urls = parsePhotoList(albumTextarea.value);
-            urls.forEach(function (u, idx) {
-              const item = el('div', { className: 'album-thumb-item' }, [
+            parsePhotoList(albumTextarea.value).forEach(function (u, idx) {
+              previewGrid.appendChild(el('div', { className: 'album-thumb-item' }, [
                 el('img', { src: normalizeDriveImageUrl(u), alt: 'Foto ' + (idx + 1) }),
                 el('button', {
                   type: 'button',
@@ -4465,15 +4541,14 @@
                     const next = parsePhotoList(albumTextarea.value);
                     next.splice(idx, 1);
                     albumTextarea.value = next.join('\n');
-                    renderAlbumThumbnails();
+                    renderAlbumThumbs();
                   }
                 })
-              ]);
-              previewGrid.appendChild(item);
+              ]));
             });
           }
 
-          albumTextarea.addEventListener('input', renderAlbumThumbnails);
+          albumTextarea.addEventListener('input', renderAlbumThumbs);
 
           const multiFile = el('input', {
             type: 'file',
@@ -4493,7 +4568,7 @@
                     current.push(res.url);
                     albumTextarea.value = current.join('\n');
                     uploaded++;
-                    renderAlbumThumbnails();
+                    renderAlbumThumbs();
                   }
                 } catch (err) {
                   showToast('Gagal mengunggah ' + files[i].name + ': ' + (err.message || err), true);
@@ -4506,9 +4581,76 @@
             }
           });
 
-          renderAlbumThumbnails();
+          renderAlbumThumbs();
           group.appendChild(albumTextarea);
           group.appendChild(el('div', { className: 'upload-row' }, [multiFile]));
+          group.appendChild(previewGrid);
+          return group;
+        }
+
+        if (field === 'Logo Lawan' && tableKey === 'jadwal') {
+          const logoTextarea = el('textarea', {
+            name: field,
+            id: 'fieldInput_Logo_Lawan',
+            className: 'form-control',
+            rows: '2',
+            placeholder: '1 URL logo lawan (atau 2 baris URL logo lawan 1 & lawan 2 untuk Trofeo)'
+          });
+          logoTextarea.value = parsePhotoList(value).join('\n');
+
+          const previewGrid = el('div', { className: 'album-preview-grid' });
+          function renderOppLogoThumbs() {
+            clearEl(previewGrid);
+            parsePhotoList(logoTextarea.value).forEach(function (u, idx) {
+              previewGrid.appendChild(el('div', { className: 'album-thumb-item' }, [
+                el('img', { src: normalizeDriveImageUrl(u), alt: 'Logo Lawan ' + (idx + 1) }),
+                el('button', {
+                  type: 'button',
+                  className: 'album-thumb-del',
+                  textContent: '×',
+                  title: 'Hapus logo ini',
+                  onClick: function () {
+                    const next = parsePhotoList(logoTextarea.value);
+                    next.splice(idx, 1);
+                    logoTextarea.value = next.join('\n');
+                    renderOppLogoThumbs();
+                  }
+                })
+              ]));
+            });
+          }
+
+          logoTextarea.addEventListener('input', renderOppLogoThumbs);
+
+          const multiLogoFile = el('input', {
+            type: 'file',
+            accept: 'image/*',
+            multiple: 'multiple',
+            style: { fontSize: '12px' },
+            onChange: async function () {
+              const files = Array.prototype.slice.call(this.files || []);
+              if (!files.length) return;
+              showToast('Mengunggah ' + files.length + ' logo lawan...');
+              for (let i = 0; i < files.length; i++) {
+                try {
+                  const res = await uploadSingleFileToServer(files[i]);
+                  if (res && res.url) {
+                    const current = parsePhotoList(logoTextarea.value);
+                    current.push(res.url);
+                    logoTextarea.value = current.join('\n');
+                    renderOppLogoThumbs();
+                  }
+                } catch (err) {
+                  showToast('Gagal mengunggah ' + files[i].name + ': ' + (err.message || err), true);
+                }
+              }
+              this.value = '';
+            }
+          });
+
+          renderOppLogoThumbs();
+          group.appendChild(logoTextarea);
+          group.appendChild(el('div', { className: 'upload-row' }, [multiLogoFile]));
           group.appendChild(previewGrid);
           return group;
         }
@@ -4541,6 +4683,7 @@
           type: 'text',
           name: field,
           className: 'form-control',
+          placeholder: (field === 'Lawan' && tableKey === 'jadwal') ? 'Contoh: Palapa FC (atau Palapa FC & Abas FC untuk Trofeo)' : '',
           value: value || ''
         };
         if (isRequired) inputProps.required = 'required';
@@ -4548,10 +4691,34 @@
         return group;
       }
 
+      function onPosterOpponentInput() {
+        const oppVal = $('posterOpponent') ? $('posterOpponent').value : '';
+        const isTrofeo = parseOpponentsList(oppVal).length > 1;
+        if ($('posterOppLogo2Wrap')) {
+          $('posterOppLogo2Wrap').classList.toggle('hidden', !isTrofeo);
+        }
+        generatePoster();
+      }
+
+      function applyMatchPreset() {
+        const idxStr = $('posterMatchPreset').value;
+        if (idxStr === '') return;
+        const m = (DATA.jadwal || [])[Number(idxStr)];
+        if (!m) return;
+
+        $('posterOpponent').value = m.Lawan || '';
+        $('posterComp').value = m.Kompetisi || 'FRIENDLY MATCH';
+        $('posterDate').value = m.Tanggal || '';
+        $('posterTime').value = m.Waktu || '';
+        $('posterLocation').value = m.Lokasi || '';
+        onPosterOpponentInput();
+      }
+
       async function handleDeleteClick(id) {
         if (pendingDeleteId !== id) {
           pendingDeleteId = id;
           renderAdminTable();
+          showToast('Klik tombol Hapus sekali lagi untuk konfirmasi.');
           return;
         }
 
@@ -4874,20 +5041,6 @@
         });
       }
 
-      function applyMatchPreset() {
-        const idxStr = $('posterMatchPreset').value;
-        if (idxStr === '') return;
-        const m = (DATA.jadwal || [])[Number(idxStr)];
-        if (!m) return;
-
-        $('posterOpponent').value = m.Lawan || '';
-        $('posterComp').value = m.Kompetisi || 'FRIENDLY MATCH';
-        $('posterDate').value = m.Tanggal || '';
-        $('posterTime').value = m.Waktu || '';
-        $('posterLocation').value = m.Lokasi || '';
-        generatePoster();
-      }
-
       function loadPosterAsset(fileInput, assetKey) {
         const file = fileInput && fileInput.files && fileInput.files[0];
         if (!file) return;
@@ -5137,6 +5290,48 @@
         ctx.restore();
 
         const logoY = isPortrait ? 1135 : 915;
+        const oppList = parseOpponentsList(opp);
+        const isTrofeoPoster = oppList.length > 1;
+
+        if (isTrofeoPoster) {
+          const opp1Name = oppList[0] || 'LAWAN 1';
+          const opp2Name = oppList[1] || 'LAWAN 2';
+          const triSize = 185;
+
+          if (posterAssets.oppLogo) {
+            drawContainedLogo(ctx, posterAssets.oppLogo, 215, logoY, triSize);
+          } else {
+            drawShieldEmblem(ctx, 215, logoY, 165, opp1Name, '#1d4ed8', '#d8b66a');
+          }
+
+          if (posterAssets.ourLogo) {
+            drawContainedLogo(ctx, posterAssets.ourLogo, 540, logoY, triSize + 15);
+          } else {
+            drawShieldEmblem(ctx, 540, logoY, 180, club, '#101c2b', '#d8b66a');
+          }
+
+          if (posterAssets.oppLogo2) {
+            drawContainedLogo(ctx, posterAssets.oppLogo2, 865, logoY, triSize);
+          } else {
+            drawShieldEmblem(ctx, 865, logoY, 165, opp2Name, '#0f766e', '#d8b66a');
+          }
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineJoin = 'round';
+          ctx.font = '900 54px Oswald, Arial, sans-serif';
+          ctx.lineWidth = 13;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText('Vs', 378, logoY + 4);
+          ctx.strokeText('Vs', 702, logoY + 4);
+          ctx.fillStyle = '#581c4f';
+          ctx.fillText('Vs', 378, logoY + 4);
+          ctx.fillText('Vs', 702, logoY + 4);
+          ctx.restore();
+          return;
+        }
+
         const leftX = 330;
         const rightX = 750;
         const logoSize = 240;
@@ -5245,6 +5440,7 @@
       window.saveClubSettingsForm = saveClubSettingsForm;
       window.changePasswordForm = changePasswordForm;
       window.applyMatchPreset = applyMatchPreset;
+      window.onPosterOpponentInput = onPosterOpponentInput;
       window.loadPosterAsset = loadPosterAsset;
       window.clearPosterAsset = clearPosterAsset;
       window.generatePoster = generatePoster;
