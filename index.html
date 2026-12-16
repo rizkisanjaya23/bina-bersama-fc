@@ -1372,6 +1372,42 @@
       font-size: 19px;
     }
 
+    .fixture-rundown {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .fixture-rundown-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--navy-dark);
+      margin-bottom: 2px;
+    }
+
+    .fixture-rundown-row {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid #eef2f6;
+    }
+
+    .fixture-rundown-row.is-our-match {
+      color: var(--navy-dark);
+      font-weight: 700;
+      background: var(--gold-soft);
+      border-color: rgba(216, 182, 106, 0.55);
+    }
+
     .sb-score-box {
       background: var(--navy-dark);
       color: #fff;
@@ -2383,7 +2419,7 @@
 
       const TABLES = {
         pemain: ['Nama', 'Posisi', 'Nomor', 'Main', 'Assist', 'Kebobolan', 'Clean Sheet', 'Kaki Terkuat', 'Bio', 'Foto', 'Status'],
-        jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Logo Lawan', 'Kompetisi', 'Lokasi', 'Jersey', 'Maps', 'Status'],
+        jadwal: ['Tanggal', 'Waktu', 'Lawan', 'Logo Lawan', 'Kompetisi', 'Lokasi', 'Jersey', 'Maps', 'Susunan Laga', 'Status'],
         hasil: ['Tanggal', 'Lawan', 'Logo Lawan', 'Skor Klub', 'Skor Lawan', 'Kompetisi', 'Kiper', 'Pencetak Gol', 'Pemain Tampil', 'Catatan'],
         kas: ['Tanggal', 'Jenis', 'Keterangan', 'Nominal', 'Petugas'],
         jersey: ['Nama', 'Jenis', 'Warna', 'Foto', 'Keterangan'],
@@ -3552,6 +3588,11 @@
             ? 'tag badge-ok'
             : (statusText.toLowerCase() === 'ditunda' ? 'tag badge-danger' : 'tag badge-warn');
 
+          const rundownLines = m['Susunan Laga']
+            ? String(m['Susunan Laga']).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean)
+            : [];
+          const ourShortLower = String(clubName || 'Bina Bersama').replace(/\s+FC$/i, '').trim().toLowerCase();
+
           const teamLines = [
             el('div', { className: 'fixture-team-line' }, [
               createTeamLogoBadge(clubLogo, clubName),
@@ -3584,7 +3625,16 @@
                 el('span', { className: statusClass, textContent: linkedScore ? ('Selesai • ' + (opponentsList.length > 1 ? linkedScore : ('Skor ' + linkedScore))) : statusText })
               ]),
               el('div', { className: 'fixture-teams-box' }, teamLines),
-              m.Jersey ? el('div', { className: 'jersey-pill', textContent: '👕 Jersey: ' + m.Jersey }) : null
+              m.Jersey ? el('div', { className: 'jersey-pill', textContent: '👕 Jersey: ' + m.Jersey }) : null,
+              rundownLines.length ? el('div', { className: 'fixture-rundown' }, [
+                el('div', { className: 'fixture-rundown-title', textContent: '📋 Susunan Pertandingan (' + rundownLines.length + ' Partai)' })
+              ].concat(rundownLines.map(function (line) {
+                const isOurMatch = ourShortLower && line.toLowerCase().indexOf(ourShortLower) > -1;
+                return el('div', {
+                  className: 'fixture-rundown-row' + (isOurMatch ? ' is-our-match' : ''),
+                  textContent: line
+                });
+              }))) : null
             ]),
             el('div', { className: 'fixture-meta-list' }, [
               el('div', { className: 'fixture-meta-row' }, [
@@ -4279,6 +4329,67 @@
             placeholder: 'https://maps.app.goo.gl/... (opsional, otomatis dari Lokasi jika kosong)',
             value: value || ''
           }));
+          return group;
+        }
+
+        if (field === 'Susunan Laga' && tableKey === 'jadwal') {
+          const ta = el('textarea', {
+            name: field,
+            className: 'form-control',
+            rows: '5',
+            placeholder: 'Opsional (cocok untuk Trofeo), satu partai per baris:\n1. ArdaFA vs Bina Bersama (13:00 - 13:20)'
+          });
+          ta.value = value || '';
+          group.appendChild(ta);
+
+          const autoBtn = el('button', {
+            type: 'button',
+            className: 'btn-xs',
+            style: { background: 'var(--gold-soft)', color: '#785310', marginTop: '6px' },
+            textContent: '⚡ Auto-Isi 6 Partai Trofeo (20 Menit)',
+            onClick: function () {
+              const formEl = $('recordForm');
+              const rawOpp = (formEl && formEl.elements['Lawan'] && formEl.elements['Lawan'].value) || '';
+              const rawTime = (formEl && formEl.elements['Waktu'] && formEl.elements['Waktu'].value) || '13:00';
+              const opps = parseOpponentsList(rawOpp);
+              if (opps.length < 2) {
+                showToast('Isi kolom Lawan dengan 2 tim dipisah tanda & terlebih dahulu.', true);
+                return;
+              }
+              const settings = (DATA.pengaturan && DATA.pengaturan[0]) || {};
+              const ourShort = String(settings['Nama Klub'] || 'Bina Bersama').replace(/\s+FC$/i, '').trim();
+              const t1 = opps[0];
+              const t2 = opps[1];
+
+              const timeParts = String(rawTime).split(':');
+              let totalMins = (Number(timeParts[0]) || 13) * 60 + (Number(timeParts[1]) || 0);
+              function fmtSlot(startM) {
+                const endM = startM + 20;
+                const h1 = String(Math.floor(startM / 60) % 24).padStart(2, '0');
+                const m1 = String(startM % 60).padStart(2, '0');
+                const h2 = String(Math.floor(endM / 60) % 24).padStart(2, '0');
+                const m2 = String(endM % 60).padStart(2, '0');
+                return h1 + ':' + m1 + ' - ' + h2 + ':' + m2;
+              }
+
+              const pairs = [
+                [t1, ourShort],
+                [t1, t2],
+                [ourShort, t2],
+                [ourShort, t1],
+                [t2, t1],
+                [t2, ourShort]
+              ];
+
+              const lines = pairs.map(function (pair, idx) {
+                const slot = fmtSlot(totalMins + idx * 20);
+                return (idx + 1) + '. ' + pair[0] + ' vs ' + pair[1] + ' (' + slot + ')';
+              });
+              ta.value = lines.join('\n');
+              showToast('Susunan 6 partai Trofeo berhasil dibuat.');
+            }
+          });
+          group.appendChild(autoBtn);
           return group;
         }
 
